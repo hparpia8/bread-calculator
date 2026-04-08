@@ -1,0 +1,19 @@
+{
+  "id": "overnight-white",
+  "name": "Overnight White",
+  "type": "yeast",
+  "hydrationDefault": 78,
+  "hydrationMin": 60,
+  "hydrationMax": 90,
+  "bulkFermentation": {
+    "durationHours": 12,
+    "folds": 3,
+    "foldIntervalMinutes": 30
+  },
+  "ingredients": [
+    { "id": "flour", "name": "Flour", "percentage": 100, "isFlour": true },
+    { "id": "water", "name": "Water", "percentage": 78, "dynamic": true },
+    { "id": "salt", "name": "Salt", "percentage": 2.2 },
+    { "id": "yeast", "name": "Instant Yeast", "percentage": 0.3 }
+  ]
+}

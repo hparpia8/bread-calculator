@@ -1,0 +1,19 @@
+{
+  "id": "basic-levain",
+  "name": "Basic Levain",
+  "type": "levain",
+  "hydrationDefault": 78,
+  "hydrationMin": 60,
+  "hydrationMax": 90,
+  "bulkFermentation": {
+    "durationHours": 8,
+    "folds": 4,
+    "foldIntervalMinutes": 30
+  },
+  "ingredients": [
+    { "id": "flour", "name": "Flour", "percentage": 100, "isFlour": true },
+    { "id": "water", "name": "Water", "percentage": 78, "dynamic": true },
+    { "id": "salt", "name": "Salt", "percentage": 2.2 },
+    { "id": "levain", "name": "Levain / Starter", "percentage": 20 }
+  ]
+}
