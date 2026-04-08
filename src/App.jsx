@@ -37,7 +37,8 @@ function App() {
 
   return (
     <div className="min-h-dvh bg-cream font-sans">
-      <div className="max-w-[390px] mx-auto px-4 pt-10 pb-12 flex flex-col gap-5">
+      <div className="max-w-md mx-auto px-4 pt-10 pb-12 flex flex-col gap-5"
+           style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}>
 
         {/* ── Header ─────────────────────────────────────── */}
         <header className="flex items-center gap-2.5">
