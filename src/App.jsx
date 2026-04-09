@@ -32,7 +32,7 @@ function App() {
     : null
 
   const totalGrams = results
-    ? results.reduce((sum, ing) => sum + ing.grams, 0)
+    ? Math.round(results.reduce((sum, ing) => sum + ing.grams, 0) * 10) / 10
     : null
 
   return (

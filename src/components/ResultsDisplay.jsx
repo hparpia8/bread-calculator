@@ -1,4 +1,12 @@
 /**
+ * Format grams for display. Shows 1 decimal place for fractional values,
+ * whole number for integers.
+ */
+function fmtGrams(g) {
+  return Number.isInteger(g) ? String(g) : g.toFixed(1);
+}
+
+/**
  * Displays ingredient weights as rows.
  * When results is null (no input), shows placeholder dashes using the recipe's
  * ingredient list — so layout is stable and there's no shift when values appear.
@@ -27,7 +35,7 @@ export default function ResultsDisplay({ results, recipe, inputMode, totalGrams 
                     className="text-2xl font-bold text-warm-900"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                   >
-                    {ing.grams}
+                    {fmtGrams(ing.grams)}
                   </span>
                   <span className="text-xs font-medium text-rye/40">g</span>
                 </>
@@ -50,7 +58,7 @@ export default function ResultsDisplay({ results, recipe, inputMode, totalGrams 
                   className="text-2xl font-bold text-rye"
                   style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
-                  {totalGrams}
+                  {fmtGrams(totalGrams)}
                 </span>
                 <span className="text-xs font-semibold text-rye/60">g</span>
               </>

@@ -76,9 +76,10 @@ describe('calcFromFlour', () => {
     expect(byId.flour).toBe(500);
     expect(byId.water).toBe(390);
     expect(byId.salt).toBe(11);
-    expect(byId.yeast).toBe(2);
+    // Yeast: 500 * 0.003 = 1.5, ceil to 1dp = 1.5
+    expect(byId.yeast).toBe(1.5);
     const total = result.reduce((s, i) => s + i.grams, 0);
-    expect(total).toBe(903);
+    expect(total).toBe(902.5);
   });
 
   it('Saturday White, 500g flour, 80% hydration — hydration override', () => {
@@ -106,6 +107,7 @@ describe('calcFromFlour', () => {
     const byId = Object.fromEntries(result.map(i => [i.id, i.grams]));
     expect(byId.water).toBe(390);
     expect(byId.salt).toBe(11);
+    // Yeast: 500 * 0.004 = 2.0, ceil to 1dp = 2
     expect(byId.yeast).toBe(2);
   });
 

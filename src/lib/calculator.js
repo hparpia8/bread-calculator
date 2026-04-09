@@ -4,6 +4,18 @@
  */
 
 /**
+ * Round grams for an ingredient.
+ * Yeast is rounded up (ceil) to 1 decimal place (e.g. 1.5g).
+ * All other ingredients are rounded to the nearest integer.
+ */
+function roundGrams(value, ingredient) {
+  if (ingredient.id === 'yeast') {
+    return Math.ceil(value * 10) / 10;
+  }
+  return Math.round(value);
+}
+
+/**
  * Resolve ingredients by substituting the hydration percentage
  * for any ingredient marked as dynamic.
  */
@@ -31,12 +43,12 @@ export function calcFromFlour(flourGrams, recipe, hydrationPct) {
     .filter(ing => ing.isFlour)
     .reduce((sum, ing) => sum + ing.percentage, 0);
 
-  return ingredients.map(ing => ({
-    ...ing,
-    grams: ing.isFlour
-      ? Math.round(flourGrams * (ing.percentage / flourPctTotal))
-      : Math.round(flourGrams * (ing.percentage / 100)),
-  }));
+  return ingredients.map(ing => {
+    const raw = ing.isFlour
+      ? flourGrams * (ing.percentage / flourPctTotal)
+      : flourGrams * (ing.percentage / 100);
+    return { ...ing, grams: roundGrams(raw, ing) };
+  });
 }
 
 /**
