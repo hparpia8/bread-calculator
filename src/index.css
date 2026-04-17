@@ -1,0 +1,77 @@
+/* Self-hosted via @fontsource — works offline, no network on first paint. */
+@import '@fontsource-variable/inter';
+@import '@fontsource/playfair-display/700.css';
+@import "tailwindcss";
+
+@theme {
+  /* Brand colors */
+  --color-rye: #6B3F2A;
+  --color-cream: #FAF8F5;
+
+  /* Warm neutrals */
+  --color-warm-50:  #FDFAF7;
+  --color-warm-100: #F0EBE3;
+  --color-warm-200: #E0D6C8;
+  --color-warm-300: #C8B9A6;
+  --color-warm-700: #6B5744;
+  --color-warm-900: #2C1E16;
+
+  /* Typography */
+  --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+/* ── Range input ─────────────────────────────────────────── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 2px;
+  background: #E0D6C8;
+  outline: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #6B3F2A;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(107, 63, 42, 0.35);
+  border: 3px solid #FAF8F5;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #6B3F2A;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(107, 63, 42, 0.35);
+  border: 3px solid #FAF8F5;
+}
+
+/* ── Suppress number spinners ────────────────────────────── */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ── Hide scrollbar on recipe selector ──────────────────── */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

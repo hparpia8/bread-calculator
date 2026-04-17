@@ -1,0 +1,21 @@
+{
+  "id": "white-poolish",
+  "name": "White + Poolish",
+  "type": "yeast",
+  "order": 3,
+  "hydrationDefault": 78,
+  "hydrationMin": 60,
+  "hydrationMax": 90,
+  "bulkFermentation": {
+    "durationHours": 5,
+    "folds": 3,
+    "foldIntervalMinutes": 30
+  },
+  "ingredients": [
+    { "id": "flour", "name": "Flour", "percentage": 100, "isFlour": true },
+    { "id": "water", "name": "Water", "percentage": 78, "dynamic": true },
+    { "id": "salt", "name": "Salt", "percentage": 2.2 },
+    { "id": "yeast", "name": "Instant Yeast", "percentage": 0.1, "precision": 1 },
+    { "id": "poolish", "name": "Poolish", "percentage": 50 }
+  ]
+}
