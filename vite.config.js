@@ -8,7 +8,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // User is prompted before a new service worker activates — avoids
+      // surprise reloads while someone is mid-calculation.
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'icon-192x192.png', 'icon-512x512.png'],
       manifest: {
         name: 'Dough Calculator',

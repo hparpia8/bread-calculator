@@ -2,6 +2,7 @@
   "id": "basic-levain",
   "name": "Basic Levain",
   "type": "levain",
+  "order": 6,
   "hydrationDefault": 78,
   "hydrationMin": 60,
   "hydrationMax": 90,

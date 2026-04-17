@@ -14,7 +14,7 @@ const saturdayWhite = {
     { id: 'flour', name: 'Flour', percentage: 100, isFlour: true },
     { id: 'water', name: 'Water', percentage: 78, dynamic: true },
     { id: 'salt', name: 'Salt', percentage: 2.2 },
-    { id: 'yeast', name: 'Instant Yeast', percentage: 0.3 },
+    { id: 'yeast', name: 'Instant Yeast', percentage: 0.3, precision: 1 },
   ],
 };
 
@@ -41,7 +41,7 @@ const countryBrown = {
     { id: 'whole-wheat-flour', name: 'Whole Wheat Flour', percentage: 20, isFlour: true },
     { id: 'water', name: 'Water', percentage: 78, dynamic: true },
     { id: 'salt', name: 'Salt', percentage: 2.2 },
-    { id: 'yeast', name: 'Instant Yeast', percentage: 0.4 },
+    { id: 'yeast', name: 'Instant Yeast', percentage: 0.4, precision: 1 },
   ],
 };
 

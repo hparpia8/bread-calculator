@@ -15,18 +15,28 @@ export default function HydrationControl({ hydration, min = 60, max = 90, onChan
     setInputStr(String(val))
   }
 
+  // Only update local string while typing; commit to parent on blur/Enter.
+  // Propagating mid-input would briefly jump results while the user is still
+  // mid-edit (e.g. typing "75" momentarily reads as "7").
   function handleNumericChange(e) {
     setInputStr(e.target.value)
-    const val = Number(e.target.value)
-    if (!isNaN(val) && val >= min && val <= max) {
-      onChange(val)
-    }
   }
 
-  function handleNumericBlur() {
+  function commitNumeric() {
     const val = Math.min(max, Math.max(min, Number(inputStr) || min))
     onChange(val)
     setInputStr(String(val))
+  }
+
+  function handleNumericKeyDown(e) {
+    // Block keys accepted by type="number" that don't apply to hydration %.
+    if (['-', '+', 'e', 'E'].includes(e.key)) {
+      e.preventDefault()
+      return
+    }
+    if (e.key === 'Enter') {
+      e.currentTarget.blur()
+    }
   }
 
   return (
@@ -42,7 +52,8 @@ export default function HydrationControl({ hydration, min = 60, max = 90, onChan
             inputMode="numeric"
             value={inputStr}
             onChange={handleNumericChange}
-            onBlur={handleNumericBlur}
+            onBlur={commitNumeric}
+            onKeyDown={handleNumericKeyDown}
             min={min}
             max={max}
             className="w-11 text-right text-base font-semibold text-rye bg-transparent

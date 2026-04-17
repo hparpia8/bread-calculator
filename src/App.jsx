@@ -5,10 +5,14 @@ import InputModeToggle from './components/InputModeToggle'
 import PrimaryInput from './components/PrimaryInput'
 import HydrationControl from './components/HydrationControl'
 import ResultsDisplay from './components/ResultsDisplay'
+import UpdatePrompt from './components/UpdatePrompt'
 
-// Eagerly import all recipe JSON files
+// Eagerly import all recipe JSON files, sorted by explicit `order`
+// so display sequence is deterministic across platforms and builds.
 const recipeModules = import.meta.glob('./data/recipes/*.json', { eager: true })
-const recipes = Object.values(recipeModules).map(m => m.default ?? m)
+const recipes = Object.values(recipeModules)
+  .map(m => m.default ?? m)
+  .sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity))
 
 function App() {
   const [selectedRecipe, setSelectedRecipe] = useState(recipes[0])
@@ -31,17 +35,19 @@ function App() {
       : calcFromDoughWeight(numericInput, selectedRecipe, hydration)
     : null
 
+  // Sum of already-rounded row grams → total matches what rows display.
+  // Math.round(…*10)/10 only strips float noise; it doesn't re-round.
   const totalGrams = results
     ? Math.round(results.reduce((sum, ing) => sum + ing.grams, 0) * 10) / 10
     : null
 
   return (
     <div className="min-h-dvh bg-cream font-sans">
-      <div className="max-w-md mx-auto px-4 pt-10 pb-12 flex flex-col gap-5"
+      <div className="max-w-md mx-auto px-4 pt-10 pb-12"
            style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}>
 
         {/* ── Header ─────────────────────────────────────── */}
-        <header className="flex items-center gap-2.5">
+        <header className="flex items-center gap-2.5 mb-5">
           {/* Grain icon */}
           <div
             className="w-8 h-8 rounded-xl bg-rye flex items-center justify-center flex-shrink-0"
@@ -63,43 +69,46 @@ function App() {
           </h1>
         </header>
 
-        {/* ── Recipe Selector ─────────────────────────────── */}
-        <RecipeSelector
-          recipes={recipes}
-          selectedRecipe={selectedRecipe}
-          onSelect={handleRecipeSelect}
-        />
+        <main className="flex flex-col gap-5">
+          {/* ── Recipe Selector ─────────────────────────────── */}
+          <RecipeSelector
+            recipes={recipes}
+            selectedRecipe={selectedRecipe}
+            onSelect={handleRecipeSelect}
+          />
 
-        {/* ── Input Mode Toggle ───────────────────────────── */}
-        <InputModeToggle
-          inputMode={inputMode}
-          onToggle={setInputMode}
-        />
+          {/* ── Input Mode Toggle ───────────────────────────── */}
+          <InputModeToggle
+            inputMode={inputMode}
+            onToggle={setInputMode}
+          />
 
-        {/* ── Primary Input ───────────────────────────────── */}
-        <PrimaryInput
-          inputMode={inputMode}
-          value={inputValue}
-          onChange={setInputValue}
-        />
+          {/* ── Primary Input ───────────────────────────────── */}
+          <PrimaryInput
+            inputMode={inputMode}
+            value={inputValue}
+            onChange={setInputValue}
+          />
 
-        {/* ── Hydration Control ───────────────────────────── */}
-        <HydrationControl
-          hydration={hydration}
-          min={selectedRecipe.hydrationMin}
-          max={selectedRecipe.hydrationMax}
-          onChange={setHydration}
-        />
+          {/* ── Hydration Control ───────────────────────────── */}
+          <HydrationControl
+            hydration={hydration}
+            min={selectedRecipe.hydrationMin}
+            max={selectedRecipe.hydrationMax}
+            onChange={setHydration}
+          />
 
-        {/* ── Results ─────────────────────────────────────── */}
-        <ResultsDisplay
-          results={results}
-          recipe={selectedRecipe}
-          inputMode={inputMode}
-          totalGrams={totalGrams}
-        />
+          {/* ── Results ─────────────────────────────────────── */}
+          <ResultsDisplay
+            results={results}
+            recipe={selectedRecipe}
+            inputMode={inputMode}
+            totalGrams={totalGrams}
+          />
+        </main>
 
       </div>
+      <UpdatePrompt />
     </div>
   )
 }

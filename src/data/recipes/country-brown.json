@@ -2,6 +2,7 @@
   "id": "country-brown",
   "name": "Country Brown",
   "type": "yeast",
+  "order": 4,
   "hydrationDefault": 78,
   "hydrationMin": 60,
   "hydrationMax": 90,
@@ -15,6 +16,6 @@
     { "id": "whole-wheat-flour", "name": "Whole Wheat Flour", "percentage": 20, "isFlour": true },
     { "id": "water", "name": "Water", "percentage": 78, "dynamic": true },
     { "id": "salt", "name": "Salt", "percentage": 2.2 },
-    { "id": "yeast", "name": "Instant Yeast", "percentage": 0.4 }
+    { "id": "yeast", "name": "Instant Yeast", "percentage": 0.4, "precision": 1 }
   ]
 }

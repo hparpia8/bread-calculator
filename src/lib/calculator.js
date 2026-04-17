@@ -4,13 +4,17 @@
  */
 
 /**
- * Round grams for an ingredient.
- * Yeast is rounded up (ceil) to 1 decimal place (e.g. 1.5g).
- * All other ingredients are rounded to the nearest integer.
+ * Round grams for an ingredient based on its `precision` field.
+ * `precision` is the number of decimal places to ceil-round to (e.g. 1 → 1.5g).
+ * When omitted, rounds to the nearest integer.
+ *
+ * Ceil is used for `precision`-rounded ingredients (typically small-quantity
+ * ones like yeast) to guarantee "at-least" dosing.
  */
 function roundGrams(value, ingredient) {
-  if (ingredient.id === 'yeast') {
-    return Math.ceil(value * 10) / 10;
+  if (ingredient.precision != null) {
+    const factor = Math.pow(10, ingredient.precision);
+    return Math.ceil(value * factor) / factor;
   }
   return Math.round(value);
 }
@@ -54,6 +58,10 @@ export function calcFromFlour(flourGrams, recipe, hydrationPct) {
 /**
  * Calculate ingredient grams from a target total dough weight.
  * Back-calculates flour first, then delegates to calcFromFlour.
+ *
+ * Note: precision-rounded ingredients use ceil, so the summed output
+ * may be slightly above the target (typically <1g). Callers should
+ * treat the target as "approximate" and tolerate small drift.
  */
 export function calcFromDoughWeight(targetGrams, recipe, hydrationPct) {
   if (targetGrams == null) return null;
@@ -62,10 +70,6 @@ export function calcFromDoughWeight(targetGrams, recipe, hydrationPct) {
 
   // Total percentage is the sum of all ingredients, but flour ingredients
   // are normalised to sum to 100% of the flour base.
-  const flourPctTotal = ingredients
-    .filter(ing => ing.isFlour)
-    .reduce((sum, ing) => sum + ing.percentage, 0);
-
   const nonFlourPctTotal = ingredients
     .filter(ing => !ing.isFlour)
     .reduce((sum, ing) => sum + ing.percentage, 0);

@@ -1,4 +1,6 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:wght@700&display=swap');
+/* Self-hosted via @fontsource — works offline, no network on first paint. */
+@import '@fontsource-variable/inter';
+@import '@fontsource/playfair-display/700.css';
 @import "tailwindcss";
 
 @theme {

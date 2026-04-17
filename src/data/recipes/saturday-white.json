@@ -2,6 +2,7 @@
   "id": "saturday-white",
   "name": "Saturday White",
   "type": "yeast",
+  "order": 1,
   "hydrationDefault": 78,
   "hydrationMin": 60,
   "hydrationMax": 90,
@@ -14,6 +15,6 @@
     { "id": "flour", "name": "Flour", "percentage": 100, "isFlour": true },
     { "id": "water", "name": "Water", "percentage": 78, "dynamic": true },
     { "id": "salt", "name": "Salt", "percentage": 2.2 },
-    { "id": "yeast", "name": "Instant Yeast", "percentage": 0.3 }
+    { "id": "yeast", "name": "Instant Yeast", "percentage": 0.3, "precision": 1 }
   ]
 }

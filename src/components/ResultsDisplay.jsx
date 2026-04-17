@@ -29,7 +29,7 @@ export default function ResultsDisplay({ results, recipe, inputMode, totalGrams 
             <span className="text-sm font-medium text-warm-700">{ing.name}</span>
 
             <div className="flex items-baseline gap-1">
-              {ing.grams != null ? (
+              {ing.grams != null && ing.grams > 0 ? (
                 <>
                   <span
                     className="text-2xl font-bold text-warm-900"
@@ -52,7 +52,7 @@ export default function ResultsDisplay({ results, recipe, inputMode, totalGrams 
         <div className="flex items-center justify-between px-5 py-4 bg-rye/[0.06] border-t border-warm-200">
           <span className="text-sm font-semibold text-rye">Total dough weight</span>
           <div className="flex items-baseline gap-1">
-            {totalGrams != null ? (
+            {totalGrams != null && totalGrams > 0 ? (
               <>
                 <span
                   className="text-2xl font-bold text-rye"

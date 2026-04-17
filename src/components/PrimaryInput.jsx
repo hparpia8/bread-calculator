@@ -1,3 +1,6 @@
+// `type="number"` accepts "-", "+", "e" — none of which make sense for grams.
+const BLOCKED_KEYS = ['-', '+', 'e', 'E']
+
 export default function PrimaryInput({ inputMode, value, onChange }) {
   const label = inputMode === 'flour' ? 'Flour weight' : 'Target dough weight'
 
@@ -12,6 +15,7 @@ export default function PrimaryInput({ inputMode, value, onChange }) {
           inputMode="numeric"
           value={value}
           onChange={e => onChange(e.target.value)}
+          onKeyDown={e => { if (BLOCKED_KEYS.includes(e.key)) e.preventDefault() }}
           placeholder="0"
           min="0"
           className="flex-1 min-w-0 text-5xl font-bold text-warm-900 bg-transparent
