@@ -38,7 +38,7 @@ export default function PrimaryInput({ inputMode, value, onChange }) {
           placeholder="0"
           min="0"
           className={`min-w-0 flex-1 bg-transparent leading-none font-bold tracking-[-0.03em]
-                      outline-none placeholder:text-field-ink/65 ${size}`}
+                      outline-none placeholder:text-field-ink/75 ${size}`}
         />
         <span aria-hidden="true" className="self-end pb-3 text-3xl short:pb-2 font-semibold">g</span>
       </label>
