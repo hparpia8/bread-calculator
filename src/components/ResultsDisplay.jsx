@@ -1,73 +1,123 @@
-/**
- * Format grams for display. Shows 1 decimal place for fractional values,
- * whole number for integers.
- */
-function fmtGrams(g) {
-  return Number.isInteger(g) ? String(g) : g.toFixed(1);
+import { formatGrams, toneClass } from '../lib/ingredients'
+import { CheckIcon } from './Icons'
+
+function Amount({ grams, className }) {
+  if (!(grams > 0)) {
+    return (
+      <span className="text-4xl leading-none font-medium text-ink-soft">
+        <span aria-hidden="true">–</span>
+        <span className="sr-only">no amount yet</span>
+      </span>
+    )
+  }
+  return (
+    <span className="flex shrink-0 items-baseline gap-1">
+      <span className={className}>{formatGrams(grams)}</span>
+      <span className="text-xl font-semibold text-ink-soft">g</span>
+    </span>
+  )
 }
 
 /**
- * Displays ingredient weights as rows.
- * When results is null (no input), shows placeholder dashes using the recipe's
- * ingredient list — so layout is stable and there's no shift when values appear.
+ * The weigh list. Each row is one large target: tap it once that ingredient is
+ * in the bowl. Rows are always listed, with dashes until there is a weight, so
+ * nothing shifts when amounts appear.
  */
-export default function ResultsDisplay({ results, recipe, inputMode, totalGrams }) {
-  // Placeholder rows derived from the recipe when no input is entered
-  const rows = results ?? recipe.ingredients.map(ing => ({ ...ing, grams: null }))
-  const showTotal = inputMode === 'flour'
+export default function ResultsDisplay({
+  recipe,
+  ingredients,
+  hasAmounts,
+  totalGrams,
+  isWeighed,
+  onToggleWeighed,
+  onClearWeighed,
+}) {
+  const weighedCount = ingredients.filter(isWeighed).length
 
   return (
-    <div className="rounded-2xl overflow-hidden bg-warm-100">
-      {rows.map((ing, i) => {
-        const isLast = i === rows.length - 1
-        return (
-          <div
-            key={ing.id}
-            className={`flex items-center justify-between px-5 py-4
-                        ${!isLast ? 'border-b border-warm-200' : ''}`}
-          >
-            <span className="text-sm font-medium text-warm-700">{ing.name}</span>
+    <section
+      aria-labelledby="weigh-list-title"
+      className="flex flex-1 flex-col bg-sheet md:min-h-dvh md:px-6 lg:px-12"
+    >
+      <h2
+        id="weigh-list-title"
+        className="sr-only md:not-sr-only md:pt-10 md:pb-4 md:pl-4 md:text-4xl md:font-bold
+                   md:tracking-tight md:text-balance"
+      >
+        {recipe.name}
+      </h2>
 
-            <div className="flex items-baseline gap-1">
-              {ing.grams != null && ing.grams > 0 ? (
-                <>
-                  <span
-                    className="text-2xl font-bold text-warm-900"
-                    style={{ fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    {fmtGrams(ing.grams)}
-                  </span>
-                  <span className="text-xs font-medium text-rye/40">g</span>
-                </>
-              ) : (
-                <span className="text-2xl font-bold text-warm-300">—</span>
-              )}
-            </div>
-          </div>
-        )
-      })}
-
-      {/* Total dough weight — flour mode only */}
-      {showTotal && (
-        <div className="flex items-center justify-between px-5 py-4 bg-rye/[0.06] border-t border-warm-200">
-          <span className="text-sm font-semibold text-rye">Total dough weight</span>
-          <div className="flex items-baseline gap-1">
-            {totalGrams != null && totalGrams > 0 ? (
-              <>
+      <ul className="flex flex-1 flex-col divide-y divide-line px-4 md:flex-none md:px-0">
+        {ingredients.map(ing => {
+          const weighed = isWeighed(ing)
+          return (
+            <li key={ing.id} className="flex flex-1">
+              <label
+                className="flex min-h-13 w-full items-center gap-3 short:min-h-11.5 has-focus-visible:outline-3
+                           has-focus-visible:-outline-offset-2 has-focus-visible:outline-ink
+                           md:min-h-[clamp(5rem,13dvh,9rem)] md:gap-5 md:rounded-2xl md:px-4 md:has-enabled:hover:bg-sheet-tint"
+              >
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={weighed}
+                  disabled={!hasAmounts}
+                  onChange={() => onToggleWeighed(ing)}
+                />
+                {/* Hollow with a colour chip until ticked, then filled with a check. */}
                 <span
-                  className="text-2xl font-bold text-rye"
-                  style={{ fontVariantNumeric: 'tabular-nums' }}
+                  aria-hidden="true"
+                  className={`grid size-7 shrink-0 place-items-center rounded-lg border-2 border-ink
+                              text-mark md:size-9 md:rounded-xl ${weighed ? toneClass(ing) : ''}`}
                 >
-                  {fmtGrams(totalGrams)}
+                  {weighed ? (
+                    <CheckIcon className="size-5 md:size-6" />
+                  ) : (
+                    <span className={`size-3.5 rounded-sm md:size-4.5 ${toneClass(ing)}`} />
+                  )}
                 </span>
-                <span className="text-xs font-semibold text-rye/60">g</span>
-              </>
-            ) : (
-              <span className="text-2xl font-bold text-rye/30">—</span>
-            )}
-          </div>
+
+                <span className={`min-w-0 flex-1 leading-tight ${weighed ? 'text-ink-soft' : ''}`}>
+                  <span className="text-lg font-semibold md:text-2xl">{ing.name}</span>
+                  {' '}
+                  <span className="ml-1 text-base whitespace-nowrap text-ink-soft md:text-xl">
+                    {ing.percentage}%
+                  </span>
+                </span>
+
+                <Amount
+                  grams={ing.grams}
+                  className={`text-4xl leading-none tracking-tight md:text-6xl lg:text-7xl ${
+                    weighed ? 'font-medium text-ink-soft' : 'font-bold'
+                  }`}
+                />
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+
+      <div
+        className="sticky bottom-0 flex min-h-16 items-center justify-between gap-3 border-t-2 border-ink
+                   bg-sheet px-4 pb-[env(safe-area-inset-bottom)] short:min-h-13
+                   md:min-h-[clamp(5rem,14dvh,10rem)]"
+      >
+        <div className="flex flex-wrap items-center gap-x-4">
+          <span className="text-lg font-semibold md:text-2xl">Total dough</span>
+          {weighedCount > 0 && (
+            <button
+              type="button"
+              onClick={onClearWeighed}
+              className="min-h-11 text-base text-ink-soft underline decoration-2 underline-offset-4"
+            >
+              Clear {weighedCount} ticked
+            </button>
+          )}
         </div>
-      )}
-    </div>
+        <output aria-label="Total dough">
+          <Amount grams={totalGrams} className="text-4xl leading-none font-bold tracking-tight md:text-6xl lg:text-7xl" />
+        </output>
+      </div>
+    </section>
   )
 }
