@@ -184,3 +184,56 @@ describe('calcFromDoughWeight', () => {
     expect(Math.abs(flour.grams - 500)).toBeLessThanOrEqual(1);
   });
 });
+
+// --- Rounding at exact boundaries ---
+// These amounts are exact in decimal, but the raw float product lands just
+// past the boundary and used to round the wrong way.
+
+describe('rounding ignores floating-point noise', () => {
+  const gramsOf = (result, id) => result.find(i => i.id === id).grams;
+
+  it.each([
+    [1700, 5.1],
+    [2900, 8.7],
+    [3400, 10.2],
+  ])('yeast at 0.3 percent: %i g flour gives %s g', (flour, expected) => {
+    expect(gramsOf(calcFromFlour(flour, saturdayWhite, 78), 'yeast')).toBe(expected);
+  });
+
+  it.each([
+    [350, 1.4],
+    [700, 2.8],
+  ])('yeast at 0.4 percent: %i g flour gives %s g', (flour, expected) => {
+    expect(gramsOf(calcFromFlour(flour, countryBrown, 78), 'yeast')).toBe(expected);
+  });
+
+  it('yeast from dough weight: 1626g at 60% needs exactly 4g', () => {
+    expect(gramsOf(calcFromDoughWeight(1626, countryBrown, 60), 'yeast')).toBe(4);
+  });
+
+  it('water at an exact half gram rounds up: 69% of 150g is 103.5g', () => {
+    expect(gramsOf(calcFromFlour(150, saturdayWhite, 69), 'water')).toBe(104);
+  });
+
+  it('still rounds yeast up when the amount really is over', () => {
+    // 1701 * 0.003 = 5.103
+    expect(gramsOf(calcFromFlour(1701, saturdayWhite, 78), 'yeast')).toBe(5.2);
+  });
+
+  it('matches exact integer arithmetic for every whole flour weight to 5kg', () => {
+    for (const recipe of [saturdayWhite, countryBrown, basicLevain]) {
+      for (let flour = 1; flour <= 5000; flour++) {
+        for (const ing of calcFromFlour(flour, recipe, 69)) {
+          // Percentages have at most one decimal, so this is grams * 1000.
+          const thousandths = flour * Math.round(ing.percentage * 10);
+          const expected = ing.precision === 1
+            ? Math.ceil(thousandths / 100) / 10
+            : Math.floor((thousandths + 500) / 1000);
+          if (ing.grams !== expected) {
+            throw new Error(`${recipe.id} ${ing.id} at ${flour}g: ${ing.grams}, expected ${expected}`);
+          }
+        }
+      }
+    }
+  });
+});

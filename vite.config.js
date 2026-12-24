@@ -16,8 +16,8 @@ export default defineConfig({
         name: 'Dough Calculator',
         short_name: 'Dough Calc',
         description: 'A baker\'s tool for calculating ingredient amounts using baker\'s percentages',
-        theme_color: '#6B3F2A',
-        background_color: '#FAF8F5',
+        theme_color: '#F5D45E',
+        background_color: '#F5D45E',
         display: 'standalone',
         start_url: '/',
         icons: [

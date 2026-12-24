@@ -2,8 +2,7 @@
 
 A mobile-first Progressive Web App that helps bakers calculate ingredient amounts using baker's percentages. Enter your flour weight or target dough weight, pick a recipe, and instantly see all ingredient amounts — no mental math required.
 
-<!-- TODO: Add screenshot of the app on iPhone -->
-<!-- ![Dough Calculator on iPhone](screenshot.png) -->
+<img src="docs/screenshot.png" width="560" alt="The calculator at iPhone size in light and dark, with controls on top and the weigh list below" />
 
 ## Live App
 
@@ -11,12 +10,15 @@ A mobile-first Progressive Web App that helps bakers calculate ingredient amount
 
 ## Features
 
-- **Two input modes** — calculate by flour weight or by target dough weight
+- **Two input modes** — calculate by flour weight or by target dough weight, with one-tap amounts
 - **Real-time results** — ingredient amounts update as you type, no submit button
-- **Adjustable hydration** — slider from 60–90% updates water weight instantly
-- **Recipe library** — Saturday White, White + Poolish, Country Brown, Basic Levain
+- **Adjustable hydration** — slider, step buttons or typing, from 60–90%, and one tap back to the recipe's own
+- **Weigh list** — large amounts you can read from across the counter; tap a row to tick it off once it's in the bowl
+- **Dough band** — a stripe that shows the dough's make-up to scale and shifts as hydration changes
+- **Recipe library** — Saturday White, Overnight White, White + Poolish, Country Brown, Overnight 40% Whole Wheat, Basic Levain
+- **Light and dark** — follows the device setting
 - **Works offline** — installable PWA, works without internet after first load
-- **Mobile-first** — designed for iPhone at the kitchen counter
+- **Mobile-first** — designed for iPhone at the kitchen counter, with a two-column layout on wider screens
 
 ## Tech Stack
 
@@ -48,7 +50,7 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Adding a Recipe
 
-Recipes are JSON files in `src/data/recipes/`. Each recipe defines ingredients as baker's percentages (flour = 100%). See [CONTRIBUTING.md](CONTRIBUTING.md) for the full schema.
+Recipes are JSON files in `src/data/recipes/`. Each recipe defines ingredients as baker's percentages (flour = 100%). See [CONTRIBUTING.md](CONTRIBUTING.md) for the full schema and [DESIGN.md](DESIGN.md) for how the interface is put together.
 
 ## License
 

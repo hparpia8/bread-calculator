@@ -1,4 +1,5 @@
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { CloseIcon } from './Icons'
 
 export default function UpdatePrompt() {
   const {
@@ -11,25 +12,25 @@ export default function UpdatePrompt() {
   return (
     <div
       role="status"
-      aria-live="polite"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50
-                 flex items-center gap-3 px-4 py-3 rounded-xl
-                 bg-rye text-cream shadow-lg max-w-md w-[calc(100%-2rem)]"
-      style={{ bottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto
+                 flex max-w-md items-center gap-1 rounded-2xl bg-solid py-2 pr-2 pl-5
+                 text-on-solid shadow-[0_8px_24px_rgb(5_11_8/0.35)]"
     >
-      <span className="text-sm font-medium flex-1">Update available</span>
+      <span className="flex-1 font-semibold">Update available</span>
       <button
+        type="button"
         onClick={() => updateServiceWorker(true)}
-        className="text-sm font-semibold px-3 py-1.5 rounded-md bg-cream text-rye"
+        className="min-h-12 rounded-xl bg-on-solid px-5 font-bold text-solid"
       >
         Reload
       </button>
       <button
+        type="button"
         onClick={() => setNeedRefresh(false)}
-        className="text-sm text-cream/70 px-2 py-1.5"
         aria-label="Dismiss update"
+        className="grid size-12 place-items-center rounded-xl"
       >
-        ✕
+        <CloseIcon className="size-5" />
       </button>
     </div>
   )
