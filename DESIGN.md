@@ -4,7 +4,7 @@ The calculator has two jobs: set the batch once, then weigh it out one ingredien
 
 ## Structure
 
-- **Field** (toasted crust, dark toasted brown at night): recipe, weight, hydration.
+- **Field** (golden crust with espresso ink, dark toasted brown at night): recipe, weight, hydration.
 - **Sheet** (white, deep brown at night): the weigh list and the total.
 - **Dough band**: the stripe on the seam between them, one segment per ingredient, sized by baker's percentage. It is the only decoration, and it carries data. Horizontal on phones, vertical from 768px.
 
@@ -18,7 +18,7 @@ Tokens live in `src/index.css` and flip with `prefers-color-scheme`. Use the tok
 | `sheet`, `sheet-tint`, `ink`, `ink-soft`, `line` | Weigh list: ground, hover, text, secondary text, rules |
 | `solid`, `on-solid` | Anything selected or pressed |
 | `danger` | Error messages and deleting, on the sheet only |
-| `flour`, `grain`, `water`, `salt`, `yeast`, `starter` | Ingredient colours, in the band and the tick boxes only |
+| `flour`, `grain`, `water`, `salt`, `yeast`, `starter`, `other` | Ingredient colours, in the band and the tick boxes only |
 | `mark` | The check drawn on an ingredient colour |
 
 Text stays at 4.5:1 or better on its ground. Ingredient colours never carry meaning alone: every row has its name.

@@ -93,8 +93,11 @@ describe('toRecipe', () => {
   it('colours by name, without taking salted butter for salt', () => {
     const tones = Object.fromEntries(toRecipe(shokupan).ingredients.map(i => [i.name, i.tone]))
     expect(tones).toMatchObject({
-      'Salt': 'salt', 'Salted butter': 'starter', 'Instant yeast': 'yeast', 'Boiling water (yudane)': 'water',
+      'Salt': 'salt', 'Salted butter': 'other', 'Instant yeast': 'yeast', 'Boiling water (yudane)': 'water',
     })
+    expect(toRecipe(bagels).ingredients.map(i => i.tone)).toEqual(
+      ['flour', undefined, 'salt', 'starter', 'other'],
+    )
   })
 })
 

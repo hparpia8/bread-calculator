@@ -10,6 +10,7 @@ const TONES = {
   salt: 'bg-salt',
   yeast: 'bg-yeast',
   starter: 'bg-starter',
+  other: 'bg-other',
 }
 
 /** Background class for an ingredient. Unknown ones share the starter colour. */

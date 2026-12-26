@@ -121,7 +121,8 @@ function toneFor(name) {
   if (/yeast/i.test(name)) return 'yeast'
   if (/\bsalt\b/i.test(name)) return 'salt'
   if (/\bwater\b/i.test(name)) return 'water'
-  return 'starter'
+  if (/levain|starter|poolish|biga/i.test(name)) return 'starter'
+  return 'other'
 }
 
 /** The water slider keeps the usual 60 to 90 unless the recipe sits outside it. */

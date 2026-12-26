@@ -18,21 +18,21 @@
    Every colour below flips with the system's light or dark setting. */
 :root {
   color-scheme: light;
-  --field: #ffb974;
-  --field-well: #f29b4e;
-  --field-ink: #12291f;
-  --field-soft: #3b3015;
+  --field: #e3b27a;
+  --field-well: #d09a5e;
+  --field-ink: #341c10;
+  --field-soft: #4f2f1c;
   --sheet: #ffffff;
-  --sheet-tint: #f1f5f2;
-  --ink: #12291f;
-  --ink-soft: #4c6156;
-  --line: #d9e2dc;
-  --solid: #12291f;
-  --on-solid: #ffd0a3;
-  --strip: #12291f;
+  --sheet-tint: #f8f1e9;
+  --ink: #341c10;
+  --ink-soft: #6d5243;
+  --line: #eadfd3;
+  --solid: #341c10;
+  --on-solid: #f3cf9f;
+  --strip: #341c10;
   --danger: #a92c14;
-  --mark: #12291f;
-  --shade: 5 11 8;
+  --mark: #341c10;
+  --shade: 20 9 3;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -40,19 +40,18 @@
     color-scheme: dark;
     --field: #633620;
     --field-well: #472413;
-    --field-ink: #ffd6ae;
-    --field-soft: #e8c3a4;
+    --field-ink: #f6d8b2;
+    --field-soft: #e5c5a3;
     --sheet: #2a180f;
     --sheet-tint: #3b2316;
     --ink: #fdf1e6;
     --ink-soft: #d2b39c;
     --line: #523322;
-    --solid: #f3a35c;
+    --solid: #e3b27a;
     --on-solid: #2a150b;
     --strip: #170c06;
     --danger: #ff9c86;
     --mark: #2a150b;
-    --shade: 20 9 3;
   }
 }
 
@@ -82,6 +81,7 @@
   --color-salt: #cdd8dc;
   --color-yeast: #ff8163;
   --color-starter: #97cf7c;
+  --color-other: #c9a79c;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -196,7 +196,7 @@
 
   .picker::backdrop {
     /* Older Safari doesn't pass variables to ::backdrop, hence the fallback. */
-    background: rgb(var(--shade, 5 11 8) / 0.55);
+    background: rgb(var(--shade, 20 9 3) / 0.55);
   }
 
   @starting-style {
