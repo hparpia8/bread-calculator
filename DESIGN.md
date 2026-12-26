@@ -35,4 +35,5 @@ Radio Canada Big, one variable file (Latin, 400 to 700), self-hosted for offline
 - A sheet starts with a title and a 32px close button (44px to tap), then 12px of space before its content. Focus goes to the title, never to Close, because iOS would draw a ring around it.
 - Groups in the field sit further apart than the parts inside them.
 - Rows are real checkboxes. A tick clears itself if that ingredient's amount changes.
+- The focus ring uses `ink`, not the button's own text colour. On a `solid` ground set `--ring` to `on-solid`.
 - Motion only shows a change of state and is switched off by `prefers-reduced-motion`.
