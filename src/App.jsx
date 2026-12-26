@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { calcFromFlour, calcFromDoughWeight } from './lib/calculator'
+import { calcFromDoughWeight, calcFromFlour, resolveIngredients } from './lib/calculator'
+import { keepWeighed } from './lib/weighed'
 import RecipeSelector from './components/RecipeSelector'
 import InputModeToggle from './components/InputModeToggle'
 import PrimaryInput from './components/PrimaryInput'
 import HydrationControl from './components/HydrationControl'
+import DoughBand from './components/DoughBand'
 import ResultsDisplay from './components/ResultsDisplay'
 import UpdatePrompt from './components/UpdatePrompt'
+import { WheatIcon } from './components/Icons'
 
 // Eagerly import all recipe JSON files, sorted by explicit `order`
 // so display sequence is deterministic across platforms and builds.
@@ -19,13 +22,18 @@ function App() {
   const [inputMode, setInputMode] = useState('flour') // 'flour' | 'dough'
   const [inputValue, setInputValue] = useState('')
   const [hydration, setHydration] = useState(recipes[0].hydrationDefault)
+  // Ingredient id -> the grams it was ticked at.
+  const [weighed, setWeighed] = useState({})
 
   function handleRecipeSelect(recipe) {
+    // Tapping the current one just closes the sheet; it keeps the hydration.
+    if (recipe.id === selectedRecipe.id) return
+    setWeighed({})
     setSelectedRecipe(recipe)
     setHydration(recipe.hydrationDefault)
   }
 
-  // Derived — recomputed on every render, no useState
+  // Derived, recomputed on every render
   const numericInput = Number(inputValue)
   const hasValidInput = inputValue !== '' && numericInput > 0
 
@@ -35,81 +43,79 @@ function App() {
       : calcFromDoughWeight(numericInput, selectedRecipe, hydration)
     : null
 
-  // Sum of already-rounded row grams → total matches what rows display.
+  // Sum of already-rounded row grams, so the total matches what rows display.
   // Math.round(…*10)/10 only strips float noise; it doesn't re-round.
   const totalGrams = results
     ? Math.round(results.reduce((sum, ing) => sum + ing.grams, 0) * 10) / 10
     : null
 
+  // Without a weight the list still shows the recipe's percentages.
+  const ingredients = results ?? resolveIngredients(selectedRecipe, hydration)
+
+  // A tick is gone for good once its amount changes. Adjusting state while
+  // rendering makes React start over before anything is shown.
+  const stillWeighed = keepWeighed(weighed, ingredients)
+  if (stillWeighed !== weighed) setWeighed(stillWeighed)
+
+  const isWeighed = ing => ing.id in stillWeighed
+
+  function handleToggleWeighed(ing) {
+    // Unticking stores null, which keepWeighed then drops.
+    setWeighed(prev => ({ ...prev, [ing.id]: ing.id in prev ? null : ing.grams }))
+  }
+
   return (
-    <div className="min-h-dvh bg-cream font-sans">
-      <div className="max-w-md mx-auto px-4 pt-10 pb-12"
-           style={{ paddingTop: 'max(2.5rem, env(safe-area-inset-top))' }}>
+    <>
+      <main
+        className="flex min-h-dvh flex-col
+                   md:grid md:grid-cols-[minmax(21rem,2fr)_auto_minmax(0,3fr)]"
+      >
+        <div
+          className="flex grow flex-col justify-between gap-4 bg-field px-4 pb-3 text-field-ink short:gap-2 short:pb-2
+                     pt-[max(0.5rem,env(safe-area-inset-top))] short:pt-[max(0.375rem,env(safe-area-inset-top))]
+                     md:sticky md:justify-start md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 md:pl-[max(2rem,env(safe-area-inset-left))] lg:px-10"
+        >
+          <header className="flex items-center gap-2.5 md:gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-[0.625rem] bg-solid
+                             text-on-solid short:size-8 md:size-10 md:rounded-xl">
+              <WheatIcon className="size-6 md:size-7" />
+            </span>
+            <h1 className="text-lg font-bold tracking-tight md:text-xl">Dough Calculator</h1>
+          </header>
 
-        {/* ── Header ─────────────────────────────────────── */}
-        <header className="flex items-center gap-2.5 mb-5">
-          {/* Grain icon */}
-          <div
-            className="w-8 h-8 rounded-xl bg-rye flex items-center justify-center flex-shrink-0"
-            aria-hidden="true"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-              stroke="#FAF8F5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 22v-9"/>
-              <path d="M12 13C9 10 6 9 6 9s1 4 6 4z"/>
-              <path d="M12 13C15 10 18 9 18 9s-1 4-6 4z"/>
-              <path d="M12 18C9 15 6 14 6 14s1 4 6 4z"/>
-              <path d="M12 18C15 15 18 14 18 14s-1 4-6 4z"/>
-              <path d="M12 8C9 5 6 4 6 4s1 4 6 4z"/>
-              <path d="M12 8C15 5 18 4 18 4s-1 4-6 4z"/>
-            </svg>
-          </div>
-          <h1 className="font-display text-xl font-bold text-warm-900 tracking-tight leading-none">
-            Dough Calculator
-          </h1>
-        </header>
-
-        <main className="flex flex-col gap-5">
-          {/* ── Recipe Selector ─────────────────────────────── */}
           <RecipeSelector
             recipes={recipes}
             selectedRecipe={selectedRecipe}
             onSelect={handleRecipeSelect}
           />
 
-          {/* ── Input Mode Toggle ───────────────────────────── */}
-          <InputModeToggle
-            inputMode={inputMode}
-            onToggle={setInputMode}
-          />
+          <div className="flex flex-col gap-2 short:gap-1 md:gap-4">
+            <InputModeToggle inputMode={inputMode} onToggle={setInputMode} />
+            <PrimaryInput inputMode={inputMode} value={inputValue} onChange={setInputValue} />
+          </div>
 
-          {/* ── Primary Input ───────────────────────────────── */}
-          <PrimaryInput
-            inputMode={inputMode}
-            value={inputValue}
-            onChange={setInputValue}
-          />
-
-          {/* ── Hydration Control ───────────────────────────── */}
           <HydrationControl
             hydration={hydration}
+            recipeDefault={selectedRecipe.hydrationDefault}
             min={selectedRecipe.hydrationMin}
             max={selectedRecipe.hydrationMax}
             onChange={setHydration}
           />
+        </div>
 
-          {/* ── Results ─────────────────────────────────────── */}
-          <ResultsDisplay
-            results={results}
-            recipe={selectedRecipe}
-            inputMode={inputMode}
-            totalGrams={totalGrams}
-          />
-        </main>
+        <DoughBand ingredients={ingredients} />
 
-      </div>
+        <ResultsDisplay
+          recipe={selectedRecipe}
+          ingredients={ingredients}
+          totalGrams={totalGrams}
+          isWeighed={isWeighed}
+          onToggleWeighed={handleToggleWeighed}
+          onClearWeighed={() => setWeighed({})}
+        />
+      </main>
       <UpdatePrompt />
-    </div>
+    </>
   )
 }
 

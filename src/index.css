@@ -1,77 +1,205 @@
-/* Self-hosted via @fontsource — works offline, no network on first paint. */
-@import '@fontsource-variable/inter';
-@import '@fontsource/playfair-display/700.css';
 @import "tailwindcss";
 
-@theme {
-  /* Brand colors */
-  --color-rye: #6B3F2A;
-  --color-cream: #FAF8F5;
+/* Phones with the browser bars showing: tighten up so every row still fits. */
+@custom-variant short (@media (width < 48rem) and (height < 48rem));
+/* Laptops and larger, with height to spare. */
+@custom-variant roomy (@media (width >= 64rem) and (height >= 50rem));
 
-  /* Warm neutrals */
-  --color-warm-50:  #FDFAF7;
-  --color-warm-100: #F0EBE3;
-  --color-warm-200: #E0D6C8;
-  --color-warm-300: #C8B9A6;
-  --color-warm-700: #6B5744;
-  --color-warm-900: #2C1E16;
-
-  /* Typography */
-  --font-sans:    'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Playfair Display', Georgia, serif;
+/* Self-hosted, Latin subset only, so the offline cache stays small. */
+@font-face {
+  font-family: 'Radio Canada Big Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/radio-canada-big/files/radio-canada-big-latin-wght-normal.woff2') format('woff2-variations');
 }
 
-/* ── Range input ─────────────────────────────────────────── */
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 4px;
-  border-radius: 2px;
-  background: #E0D6C8;
-  outline: none;
-  cursor: pointer;
-  width: 100%;
+/* Two grounds: the "field" holds the controls, the "sheet" holds the amounts.
+   Every colour below flips with the system's light or dark setting. */
+:root {
+  color-scheme: light;
+  --field: #e3b27a;
+  --field-well: #d09a5e;
+  --field-ink: #341c10;
+  --field-soft: #4f2f1c;
+  --sheet: #ffffff;
+  --sheet-tint: #f8f1e9;
+  --ink: #341c10;
+  --ink-soft: #6d5243;
+  --line: #eadfd3;
+  --solid: #341c10;
+  --on-solid: #f3cf9f;
+  --strip: #341c10;
+  --mark: #341c10;
+  --shade: 20 9 3;
 }
 
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #6B3F2A;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(107, 63, 42, 0.35);
-  border: 3px solid #FAF8F5;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --field: #633620;
+    --field-well: #472413;
+    --field-ink: #f6d8b2;
+    --field-soft: #e5c5a3;
+    --sheet: #2a180f;
+    --sheet-tint: #3b2316;
+    --ink: #fdf1e6;
+    --ink-soft: #d2b39c;
+    --line: #523322;
+    --solid: #e3b27a;
+    --on-solid: #2a150b;
+    --strip: #170c06;
+    --mark: #2a150b;
+  }
 }
 
-input[type="range"]::-moz-range-thumb {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #6B3F2A;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(107, 63, 42, 0.35);
-  border: 3px solid #FAF8F5;
+@theme inline {
+  --font-sans: 'Radio Canada Big Variable', system-ui, -apple-system, sans-serif;
+
+  --color-field: var(--field);
+  --color-field-well: var(--field-well);
+  --color-field-ink: var(--field-ink);
+  --color-field-soft: var(--field-soft);
+  --color-sheet: var(--sheet);
+  --color-sheet-tint: var(--sheet-tint);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-line: var(--line);
+  --color-solid: var(--solid);
+  --color-on-solid: var(--on-solid);
+  --color-strip: var(--strip);
+
+  /* Ingredient colours, shared by the dough band and the tick boxes.
+     `mark` is the check drawn on top of them, dark in both themes. */
+  --color-mark: var(--mark);
+  --color-flour: #fbe0bd;
+  --color-grain: #b8743a;
+  --color-water: #63aeea;
+  --color-salt: #cdd8dc;
+  --color-yeast: #ff8163;
+  --color-starter: #97cf7c;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── Suppress number spinners ────────────────────────────── */
-input[type="number"]::-webkit-inner-spin-button,
-input[type="number"]::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
+@layer base {
+  html {
+    background: var(--field);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  ::selection {
+    background: var(--solid);
+    color: var(--on-solid);
+  }
+
+  /* No double-tap zoom when a step button is pressed quickly. */
+  button,
+  label,
+  input {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled),
+  label:has(input:enabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    /* Not currentColor: on a selected button that is the light text colour,
+       which nearly vanishes against the ground the ring is drawn on. */
+    outline: 3px solid var(--ring, var(--ink));
+    outline-offset: 2px;
+  }
+
+  input[type='number'] {
+    appearance: textfield;
+    caret-color: currentColor;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 }
 
-input[type="number"] {
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
+@layer components {
+  /* Hydration slider: the input is 48px tall, so the whole strip takes a thumb. */
+  .slider {
+    appearance: none;
+    height: 3rem;
+    width: 100%;
+    background: transparent;
+    cursor: pointer;
+  }
 
-/* ── Hide scrollbar on recipe selector ──────────────────── */
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+  .slider::-webkit-slider-runnable-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--solid) var(--fill), var(--field-well) var(--fill));
+  }
+
+  .slider::-moz-range-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--solid) var(--fill), var(--field-well) var(--fill));
+  }
+
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 2rem;
+    height: 2rem;
+    margin-top: -0.625rem;
+    border-radius: 999px;
+    border: 4px solid var(--field);
+    background: var(--solid);
+  }
+
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    border: 4px solid var(--field);
+    background: var(--solid);
+  }
+
+  .slider:focus-visible {
+    border-radius: 0.75rem;
+    outline-offset: 0;
+  }
+
+  /* Recipe picker: a bottom sheet that slides up on open. */
+  .picker {
+    transform: translateY(0);
+    transition: transform 280ms var(--ease-out-expo);
+  }
+
+  .picker::backdrop {
+    /* Older Safari doesn't pass variables to ::backdrop, hence the fallback. */
+    background: rgb(var(--shade, 20 9 3) / 0.55);
+  }
+
+  @starting-style {
+    .picker[open] {
+      transform: translateY(100%);
+    }
+  }
 }

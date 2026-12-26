@@ -1,84 +1,115 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { clampHydration } from '../lib/hydration'
+import { MinusIcon, PlusIcon } from './Icons'
 
-export default function HydrationControl({ hydration, min = 60, max = 90, onChange }) {
-  // Local string for the numeric input so user can freely type mid-value
-  const [inputStr, setInputStr] = useState(String(hydration))
+function StepButton({ label, onClick, disabled, children }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="grid size-12 shrink-0 place-items-center rounded-full bg-field-well/45
+                 transition-colors duration-150 hover:bg-field-well active:bg-solid
+                 active:text-on-solid disabled:opacity-35 disabled:hover:bg-field-well/45"
+    >
+      {children}
+    </button>
+  )
+}
 
-  // Sync when parent changes hydration (e.g. recipe switch)
-  useEffect(() => {
-    setInputStr(String(hydration))
-  }, [hydration])
+export default function HydrationControl({
+  hydration,
+  recipeDefault,
+  min = 60,
+  max = 90,
+  onChange,
+}) {
+  // What is being typed, or null when nobody is typing. Amounts only follow on
+  // blur or Enter: passing "7" on while someone types "75" would make them jump.
+  const [draft, setDraft] = useState(null)
 
-  function handleSlider(e) {
-    const val = Number(e.target.value)
-    onChange(val)
-    setInputStr(String(val))
+  const shown = draft ?? String(hydration)
+
+  const current = draft ? clampHydration(Number(draft), min, max) : hydration
+
+  // Every change ends the typing. iOS keeps the field focused when a button is
+  // tapped, so a leftover draft would hide the new value and undo it on blur.
+  function commit(value) {
+    setDraft(null)
+    onChange(clampHydration(value, min, max))
   }
 
-  // Only update local string while typing; commit to parent on blur/Enter.
-  // Propagating mid-input would briefly jump results while the user is still
-  // mid-edit (e.g. typing "75" momentarily reads as "7").
-  function handleNumericChange(e) {
-    setInputStr(e.target.value)
-  }
+  const fill = `${((hydration - min) / (max - min)) * 100}%`
 
-  function commitNumeric() {
-    const val = Math.min(max, Math.max(min, Number(inputStr) || min))
-    onChange(val)
-    setInputStr(String(val))
-  }
-
-  function handleNumericKeyDown(e) {
-    // Block keys accepted by type="number" that don't apply to hydration %.
-    if (['-', '+', 'e', 'E'].includes(e.key)) {
-      e.preventDefault()
-      return
-    }
-    if (e.key === 'Enter') {
-      e.currentTarget.blur()
-    }
+  function handleKeyDown(e) {
+    // Keys accepted by type="number" that don't apply to a percentage.
+    if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault()
+    if (e.key === 'Enter') e.currentTarget.blur()
   }
 
   return (
-    <div className="flex flex-col gap-3 px-1">
-      {/* Label + numeric input */}
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-rye/50 uppercase tracking-widest">
-          Hydration
-        </span>
-        <div className="flex items-center gap-1">
+    <div
+      role="group"
+      aria-labelledby="hydration-label"
+      className="flex flex-col gap-2 pt-1 short:gap-1.5 short:pt-1.5 md:gap-3 md:pt-0"
+    >
+      {/* Shorter than its two targets, which keep 44px by spilling into the gaps. */}
+      <div className="flex h-9 items-center gap-3 short:h-8">
+        <span id="hydration-label" className="text-lg font-semibold">Hydration</span>
+
+        {hydration !== recipeDefault && (
+          <button
+            type="button"
+            onClick={() => commit(recipeDefault)}
+            className="min-h-11 text-base font-medium text-field-soft underline
+                       decoration-2 underline-offset-4"
+          >
+            Reset to {recipeDefault}%
+          </button>
+        )}
+
+        <label className="-mr-2 ml-auto flex min-h-11 cursor-text items-center rounded-xl px-2 text-3xl
+                          font-bold tracking-tight transition-colors duration-150 hover:bg-field-well/45
+                          focus-within:bg-field-well/45 focus-within:outline-2 focus-within:-outline-offset-2">
+          <span className="sr-only">Hydration percentage</span>
           <input
             type="number"
-            inputMode="numeric"
-            value={inputStr}
-            onChange={handleNumericChange}
-            onBlur={commitNumeric}
-            onKeyDown={handleNumericKeyDown}
+            inputMode="decimal"
+            enterKeyHint="done"
+            value={shown}
+            onChange={e => setDraft(e.target.value)}
+            onFocus={e => e.currentTarget.select()}
+            onBlur={() => { if (draft !== null) commit(current) }}
+            onKeyDown={handleKeyDown}
             min={min}
             max={max}
-            className="w-11 text-right text-base font-semibold text-rye bg-transparent
-                       outline-none focus:underline decoration-rye/40"
-            style={{ fontVariantNumeric: 'tabular-nums' }}
-            aria-label="Hydration percentage"
+            // Grows with the number, so a typed "77.5" isn't cut off.
+            style={{ width: `${Math.max(2, shown.length) + 0.3}ch` }}
+            className="bg-transparent text-right outline-none"
           />
-          <span className="text-base font-medium text-rye/60">%</span>
-        </div>
+          <span aria-hidden="true">%</span>
+        </label>
       </div>
 
-      {/* Slider */}
-      <input
-        type="range"
-        min={min}
-        max={max}
-        value={hydration}
-        onChange={handleSlider}
-        aria-label="Hydration slider"
-      />
-
-      {/* Range labels */}
-      <div className="flex justify-between text-xs text-warm-300">
-        <span>{min}%</span>
-        <span>{max}%</span>
+      <div className="flex items-center gap-3">
+        <StepButton label="Lower hydration by 1%" onClick={() => commit(current - 1)} disabled={current <= min}>
+          <MinusIcon />
+        </StepButton>
+        <input
+          type="range"
+          className="slider"
+          style={{ '--fill': fill }}
+          min={min}
+          max={max}
+          value={hydration}
+          onChange={e => commit(Number(e.target.value))}
+          aria-label="Hydration"
+          aria-valuetext={`${hydration}%`}
+        />
+        <StepButton label="Raise hydration by 1%" onClick={() => commit(current + 1)} disabled={current >= max}>
+          <PlusIcon />
+        </StepButton>
       </div>
     </div>
   )

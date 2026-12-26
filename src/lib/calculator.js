@@ -4,6 +4,18 @@
  */
 
 /**
+ * Drop binary floating-point noise before a rounding decision.
+ *
+ * 1700 * 0.003 is 5.1000000000000005, which would ceil to 5.2 instead of 5.1.
+ * 150 * 0.69 is 103.49999999999999, which would round to 103 instead of 104.
+ * Doubles carry 15-17 significant digits, so 12 keeps every real digit of a
+ * kitchen weight and discards only the noise.
+ */
+function stripFloatNoise(value) {
+  return Number(value.toPrecision(12));
+}
+
+/**
  * Round grams for an ingredient based on its `precision` field.
  * `precision` is the number of decimal places to ceil-round to (e.g. 1 → 1.5g).
  * When omitted, rounds to the nearest integer.
@@ -14,9 +26,9 @@
 function roundGrams(value, ingredient) {
   if (ingredient.precision != null) {
     const factor = Math.pow(10, ingredient.precision);
-    return Math.ceil(value * factor) / factor;
+    return Math.ceil(stripFloatNoise(value * factor)) / factor;
   }
-  return Math.round(value);
+  return Math.round(stripFloatNoise(value));
 }
 
 /**
