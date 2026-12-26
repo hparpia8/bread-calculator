@@ -36,7 +36,8 @@ export default function ResultsDisplay({
   return (
     <section
       aria-labelledby="weigh-list-title"
-      className="flex grow-3 flex-col bg-sheet md:min-h-dvh md:px-6 lg:px-12"
+      className="flex grow-3 flex-col bg-sheet md:min-h-dvh md:pr-[max(1.5rem,env(safe-area-inset-right))]
+                 md:pl-6 lg:px-12"
     >
       <h2
         id="weigh-list-title"

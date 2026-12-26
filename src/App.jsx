@@ -73,7 +73,7 @@ function App() {
         <div
           className="flex grow flex-col justify-between gap-4 bg-field px-4 pb-3 text-field-ink short:gap-2 short:pb-2
                      pt-[max(0.5rem,env(safe-area-inset-top))] short:pt-[max(0.375rem,env(safe-area-inset-top))]
-                     md:sticky md:justify-start md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 lg:px-10"
+                     md:sticky md:justify-start md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 md:pl-[max(2rem,env(safe-area-inset-left))] lg:px-10"
         >
           <header className="flex items-center gap-2.5 md:gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-[0.625rem] bg-solid
