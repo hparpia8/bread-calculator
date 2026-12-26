@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { describeRecipe, formatGrams, toneClass } from './ingredients.js'
+import { describeRecipe, formatGrams, formatPercent, toneClass } from './ingredients.js'
 import countryBrown from '../data/recipes/country-brown.json'
 import basicLevain from '../data/recipes/basic-levain.json'
 
@@ -8,6 +8,13 @@ describe('formatGrams', () => {
     expect(formatGrams(390)).toBe('390')
     expect(formatGrams(1.5)).toBe('1.5')
     expect(formatGrams(902.5)).toBe('902.5')
+  })
+})
+
+describe('formatPercent', () => {
+  it('leaves the built-in percentages alone and shortens long ones', () => {
+    expect([100, 78, 2.2, 0.3].map(formatPercent)).toEqual(['100', '78', '2.2', '0.3'])
+    expect([1.25, (94 / 401) * 100, 200 / 3].map(formatPercent)).toEqual(['1.25', '23.4', '66.7'])
   })
 })
 
@@ -37,5 +44,13 @@ describe('describeRecipe', () => {
     expect(describeRecipe({ ...basicLevain, bulkFermentation: undefined })).toBe(
       '20% levain / starter',
     )
+  })
+
+  it('sums up a custom recipe instead of listing it', () => {
+    const ingredients = [{}, {}, {}]
+    expect(describeRecipe({ custom: true, hydrationDefault: 23.5, ingredients })).toBe(
+      '3 ingredients, 23.5% water',
+    )
+    expect(describeRecipe({ custom: true, hydrationDefault: null, ingredients })).toBe('3 ingredients')
   })
 })

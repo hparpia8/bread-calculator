@@ -17,6 +17,7 @@ Tokens live in `src/index.css` and flip with `prefers-color-scheme`. Use the tok
 | `field`, `field-well`, `field-ink`, `field-soft` | Control area: ground, inset, text, secondary text |
 | `sheet`, `sheet-tint`, `ink`, `ink-soft`, `line` | Weigh list: ground, hover, text, secondary text, rules |
 | `solid`, `on-solid` | Anything selected or pressed |
+| `danger` | Error messages and deleting, on the sheet only |
 | `flour`, `grain`, `water`, `salt`, `yeast`, `starter` | Ingredient colours, in the band and the tick boxes only |
 | `mark` | The check drawn on an ingredient colour |
 
@@ -33,6 +34,11 @@ Radio Canada Big, one variable file (Latin, 400 to 700), self-hosted for offline
 - The top bar only says which app this is: icon and name, no controls. The recipe is the first setting below it.
 - The recipe picker on phones follows the iOS pop-up button: a filled well with its label, the current choice and an up/down chevron, in the same shape as the controls under it. The batch weight is the only underlined value.
 - A sheet starts with a title and a 32px close button (44px to tap), then 12px of space before its content. Focus goes to the title, never to Close, because iOS would draw a ring around it.
+- Someone's own recipes come first in the picker, each with a pencil. Built-in ones can't be changed. Add recipe stays in view below the scrolling list.
+- The recipe form is a sheet on phones and a centred window from 768px, with Cancel and Save always at the top. A tap outside it never discards typing.
+- The form asks for amounts as the recipe has them and shows the percentages it works out. A message replaces the percentage on the row it is about, and only after the first try at saving.
+- Questions (leave without saving, delete) appear in place in the form, not in a second window.
+- On someone's own recipe the slider is called Water, not Hydration: it moves the plain water only, and milk, egg or a starter also count towards hydration.
 - Groups in the field sit further apart than the parts inside them.
 - Rows are real checkboxes. A tick clears itself if that ingredient's amount changes.
 - Motion only shows a change of state and is switched off by `prefers-reduced-motion`.

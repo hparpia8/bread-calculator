@@ -16,6 +16,7 @@ A mobile-first Progressive Web App that helps bakers calculate ingredient amount
 - **Weigh list** — large amounts you can read from across the counter; tap a row to tick it off once it's in the bowl
 - **Dough band** — a stripe that shows the dough's make-up to scale and shifts as hydration changes
 - **Recipe library** — Saturday White, Overnight White, White + Poolish, Country Brown, Overnight 40% Whole Wheat, Basic Levain
+- **Your own recipes** — add them from the recipe picker by copying the amounts in grams; edit or delete them any time. They're saved on the device, with no account and no sync
 - **Light and dark** — follows the device setting
 - **Works offline** — installable PWA, works without internet after first load
 - **Mobile-first** — designed for iPhone at the kitchen counter, with a two-column layout on wider screens
@@ -50,7 +51,9 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Adding a Recipe
 
-Recipes are JSON files in `src/data/recipes/`. Each recipe defines ingredients as baker's percentages (flour = 100%). See [CONTRIBUTING.md](CONTRIBUTING.md) for the full schema and [DESIGN.md](DESIGN.md) for how the interface is put together.
+For yourself, use **Add recipe** in the app. It saves to that browser's `localStorage` (`src/lib/customRecipes.js`), so each device, and the Home Screen app and a Safari tab on one iPhone, keeps its own list.
+
+To build one in for everyone: the built-in recipes are JSON files in `src/data/recipes/`. Each recipe defines ingredients as baker's percentages (flour = 100%). See [CONTRIBUTING.md](CONTRIBUTING.md) for the full schema and [DESIGN.md](DESIGN.md) for how the interface is put together.
 
 ## License
 

@@ -30,6 +30,7 @@
   --solid: #12291f;
   --on-solid: #f9e08a;
   --strip: #12291f;
+  --danger: #a92c14;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,6 +48,7 @@
     --solid: #f5d45e;
     --on-solid: #12291f;
     --strip: #050b08;
+    --danger: #ff9c86;
   }
 }
 
@@ -65,6 +67,7 @@
   --color-solid: var(--solid);
   --color-on-solid: var(--on-solid);
   --color-strip: var(--strip);
+  --color-danger: var(--danger);
 
   /* Ingredient colours, shared by the dough band and the tick boxes.
      `mark` is the check drawn on top of them, dark in both themes. */
@@ -194,6 +197,15 @@
   @starting-style {
     .picker[open] {
       transform: translateY(100%);
+    }
+  }
+
+  /* On wider screens the recipe form is a centred window, so it only rises a little. */
+  @media (width >= 48rem) {
+    @starting-style {
+      .picker[open] {
+        transform: translateY(1.5rem);
+      }
     }
   }
 }

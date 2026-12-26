@@ -1,4 +1,4 @@
-import { formatGrams, toneClass } from '../lib/ingredients'
+import { formatGrams, formatPercent, toneClass } from '../lib/ingredients'
 import { CheckIcon } from './Icons'
 
 function Amount({ grams, className }) {
@@ -81,7 +81,7 @@ export default function ResultsDisplay({
                   <span className="text-lg font-semibold md:text-2xl">{ing.name}</span>
                   {' '}
                   <span className="ml-1 text-base whitespace-nowrap text-ink-soft md:text-xl">
-                    {ing.percentage}%
+                    {formatPercent(ing.percentage)}%
                   </span>
                 </span>
 

@@ -15,6 +15,7 @@ const TONES = {
 /** Background class for an ingredient. Unknown ones share the starter colour. */
 export function toneClass(ingredient) {
   if (ingredient.dynamic) return TONES.water
+  if (ingredient.tone) return TONES[ingredient.tone]
   if (ingredient.isFlour) {
     return ingredient.id.startsWith('whole') ? TONES.grain : TONES.flour
   }
@@ -27,10 +28,25 @@ export function formatGrams(grams) {
 }
 
 /**
+ * A percentage short enough to read. The built-in ones have one decimal at
+ * most, but 94 g of water in 401 g of flour is 23.4413965…%.
+ */
+export function formatPercent(percentage) {
+  return String(Number(percentage.toFixed(percentage < 10 ? 2 : 1)))
+}
+
+/**
  * What sets a recipe apart from the others, e.g.
  * "20% whole wheat flour, 0.4% instant yeast, 5 h bulk" (the time never wraps).
+ * Someone's own recipe can have ten ingredients, so it only gets a summary.
  */
 export function describeRecipe(recipe) {
+  if (recipe.custom) {
+    const count = recipe.ingredients.length
+    const parts = [`${count} ${count === 1 ? 'ingredient' : 'ingredients'}`]
+    if (recipe.hydrationDefault != null) parts.push(`${formatPercent(recipe.hydrationDefault)}% water`)
+    return parts.join(', ')
+  }
   const [, ...extraFlours] = recipe.ingredients.filter(ing => ing.isFlour)
   const leavening = recipe.ingredients.filter(
     ing => !ing.isFlour && !ing.dynamic && ing.id !== 'salt',

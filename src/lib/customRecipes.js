@@ -1,0 +1,214 @@
+/**
+ * The baker's own recipes: reading the form, turning it into the recipe shape
+ * the calculator uses, and keeping it in this device's localStorage. No React.
+ *
+ * A saved recipe keeps the amounts as they were typed. Percentages are worked
+ * out from them, so grams (400, 94) and baker's percentages (100, 78) both work.
+ *
+ *   { id, name,
+ *     flours: [{ id, name, amount }],
+ *     water: { id, name, amount } | null,
+ *     others: [{ id, name, amount }] }
+ */
+
+export const STORAGE_KEY = 'dough-calculator:recipes'
+const VERSION = 1
+
+export const NAME_LIMIT = 40
+
+const newId = () => crypto.randomUUID()
+
+/* ---------- Amounts ---------- */
+
+/**
+ * What someone typed, as a number. Empty or zero is null, nonsense is NaN.
+ * "1,000" is a thousand, while "1,5" is one and a half.
+ */
+export function parseAmount(text) {
+  const cleaned = String(text).trim().replace(/\s*(g|%)$/i, '')
+  if (cleaned === '') return null
+  const plain = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(cleaned)
+    ? cleaned.replaceAll(',', '')
+    : cleaned.replace(',', '.')
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(plain)) return NaN
+  return Number(plain) || null
+}
+
+const sum = rows => rows.reduce((total, row) => total + row.amount, 0)
+
+/* ---------- Form ---------- */
+
+export const emptyRow = () => ({ id: newId(), name: '', amount: '' })
+
+// Starting rows may stay empty: nobody has to delete "Salt" to leave it out.
+const startingRow = name => ({ id: newId(), name, amount: '', startedAs: name })
+
+/** Form state for a new recipe, or for changing a saved one. */
+export function toForm(saved) {
+  if (!saved) {
+    return {
+      name: '',
+      flours: [startingRow('Flour')],
+      water: startingRow('Water'),
+      others: [startingRow('Salt'), startingRow('Instant yeast')],
+    }
+  }
+  const asText = row => ({ ...row, amount: String(row.amount) })
+  // Water and an only flour have no remove button, so they may be emptied.
+  const fixed = row => ({ ...asText(row), startedAs: row.name })
+  return {
+    name: saved.name,
+    flours: saved.flours.map(saved.flours.length === 1 ? fixed : asText),
+    water: saved.water ? fixed(saved.water) : startingRow('Water'),
+    others: saved.others.map(asText),
+  }
+}
+
+function checkRow(row) {
+  const name = row.name.trim()
+  const amount = parseAmount(row.amount)
+  if (Number.isNaN(amount)) return { error: { amount: 'Use a number, like 320 or 1.5' } }
+  if (amount === null) {
+    const untouched = name === '' || name === row.startedAs
+    return untouched ? {} : { error: { amount: 'Add an amount, or remove this row' } }
+  }
+  if (name === '') return { error: { name: 'Name this ingredient' } }
+  return { row: { id: row.id, name, amount } }
+}
+
+/**
+ * Check the form. `errors` holds messages by row id, plus `name` for the
+ * recipe's own name. `recipe` is only set when there are none.
+ */
+export function readForm(form, id = newId()) {
+  const errors = {}
+  const read = rows => rows.flatMap(row => {
+    const checked = checkRow(row)
+    if (checked.error) errors[row.id] = checked.error
+    return checked.row ?? []
+  })
+
+  const name = form.name.trim()
+  if (name === '') errors.name = 'Give your recipe a name'
+
+  const flours = read(form.flours)
+  const [water = null] = read([form.water])
+  const others = read(form.others)
+
+  const firstFlour = form.flours[0]
+  if (flours.length === 0 && !form.flours.some(row => errors[row.id])) {
+    errors[firstFlour.id] = { amount: 'Add the flour amount' }
+  }
+
+  if (Object.keys(errors).length > 0) return { errors, recipe: null }
+  return { errors, recipe: { id, name, flours, water, others } }
+}
+
+/** Live figures while typing. Rows that don't hold a number yet are skipped. */
+export function previewForm(form) {
+  const amountOf = row => parseAmount(row.amount) || 0
+  const flour = form.flours.reduce((total, row) => total + amountOf(row), 0)
+  const total = [form.water, ...form.others].reduce((all, row) => all + amountOf(row), flour)
+  return {
+    total: Math.round(total * 100) / 100,
+    percentageOf: row => (flour > 0 && amountOf(row) > 0 ? (amountOf(row) / flour) * 100 : null),
+  }
+}
+
+/* ---------- Recipe for the calculator ---------- */
+
+function toneFor(name) {
+  if (/yeast/i.test(name)) return 'yeast'
+  if (/\bsalt\b/i.test(name)) return 'salt'
+  if (/\bwater\b/i.test(name)) return 'water'
+  return 'starter'
+}
+
+/** The water slider keeps the usual 60 to 90 unless the recipe sits outside it. */
+function waterRange(percentage) {
+  if (percentage >= 60 && percentage <= 90) return [60, 90]
+  return [Math.max(0, Math.floor(percentage) - 15), Math.ceil(percentage) + 15]
+}
+
+/** A saved recipe in the same shape as the built-in JSON files. */
+export function toRecipe(saved) {
+  const flourTotal = sum(saved.flours)
+  const percentage = row => (row.amount / flourTotal) * 100
+  const water = saved.water ? percentage(saved.water) : null
+  const [hydrationMin, hydrationMax] = water === null ? [null, null] : waterRange(water)
+
+  return {
+    id: saved.id,
+    name: saved.name,
+    custom: true,
+    hydrationDefault: water,
+    hydrationMin,
+    hydrationMax,
+    ingredients: [
+      ...saved.flours.map(row => ({
+        id: row.id,
+        name: row.name,
+        percentage: percentage(row),
+        isFlour: true,
+        tone: /whole|rye|spelt/i.test(row.name) ? 'grain' : 'flour',
+      })),
+      ...(saved.water
+        ? [{ id: saved.water.id, name: saved.water.name, percentage: water, dynamic: true }]
+        : []),
+      ...saved.others.map(row => ({
+        id: row.id,
+        name: row.name,
+        percentage: percentage(row),
+        tone: toneFor(row.name),
+        // Small amounts such as yeast keep a decimal, like the built-in yeast.
+        ...(percentage(row) < 2 && { precision: 1 }),
+      })),
+    ],
+  }
+}
+
+/* ---------- Storage ---------- */
+
+const isRow = row =>
+  typeof row?.id === 'string' && typeof row.name === 'string'
+  && Number.isFinite(row.amount) && row.amount > 0
+
+const isSavedRecipe = recipe =>
+  typeof recipe?.id === 'string' && typeof recipe.name === 'string'
+  && Array.isArray(recipe.flours) && recipe.flours.length > 0 && recipe.flours.every(isRow)
+  && (recipe.water === null || isRow(recipe.water))
+  && Array.isArray(recipe.others) && recipe.others.every(isRow)
+
+/** Never throws: blocked or damaged storage reads as no recipes. */
+export function loadRecipes() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY))
+    return Array.isArray(stored?.recipes) ? stored.recipes.filter(isSavedRecipe) : []
+  } catch {
+    return []
+  }
+}
+
+// Reads again first, so a recipe added in another tab isn't lost.
+// Returns the new list, or null when the browser refused to store it.
+function change(update) {
+  const recipes = update(loadRecipes())
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, recipes }))
+    return recipes
+  } catch {
+    return null
+  }
+}
+
+export function saveRecipe(recipe) {
+  return change(recipes =>
+    recipes.some(r => r.id === recipe.id)
+      ? recipes.map(r => (r.id === recipe.id ? recipe : r))
+      : [...recipes, recipe],
+  )
+}
+
+export function deleteRecipe(id) {
+  return change(recipes => recipes.filter(r => r.id !== id))
+}

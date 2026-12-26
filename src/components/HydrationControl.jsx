@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatPercent } from '../lib/ingredients'
 import { MinusIcon, PlusIcon } from './Icons'
 
 function StepButton({ label, onClick, disabled, children }) {
@@ -17,7 +18,12 @@ function StepButton({ label, onClick, disabled, children }) {
   )
 }
 
+/**
+ * `label` is "Water" for someone's own recipe: the slider moves the plain water
+ * only, and with milk, egg or a starter in the dough that isn't its hydration.
+ */
 export default function HydrationControl({
+  label = 'Hydration',
   hydration,
   recipeDefault,
   min = 60,
@@ -28,7 +34,7 @@ export default function HydrationControl({
   // blur or Enter: passing "7" on while someone types "75" would make them jump.
   const [draft, setDraft] = useState(null)
 
-  const shown = draft ?? String(hydration)
+  const shown = draft ?? formatPercent(hydration)
 
   const clamp = value => Math.min(max, Math.max(min, value))
   const step = by => onChange(clamp(hydration + by))
@@ -53,7 +59,7 @@ export default function HydrationControl({
     >
       {/* Shorter than its two targets, which keep 44px by spilling into the gaps. */}
       <div className="flex h-9 items-center gap-3 short:h-8">
-        <span id="hydration-label" className="text-lg font-semibold">Hydration</span>
+        <span id="hydration-label" className="text-lg font-semibold">{label}</span>
 
         {hydration !== recipeDefault && (
           <button
@@ -62,14 +68,14 @@ export default function HydrationControl({
             className="min-h-11 text-base font-medium text-field-soft underline
                        decoration-2 underline-offset-4"
           >
-            Reset to {recipeDefault}%
+            Reset to {formatPercent(recipeDefault)}%
           </button>
         )}
 
         <label className="-mr-2 ml-auto flex min-h-11 cursor-text items-center rounded-xl px-2 text-3xl
                           font-bold tracking-tight transition-colors duration-150 hover:bg-field-well/45
                           focus-within:bg-field-well/45 focus-within:outline-2 focus-within:-outline-offset-2">
-          <span className="sr-only">Hydration percentage</span>
+          <span className="sr-only">{label} percentage</span>
           <input
             type="number"
             inputMode="decimal"
@@ -90,7 +96,7 @@ export default function HydrationControl({
       </div>
 
       <div className="flex items-center gap-3">
-        <StepButton label="Lower hydration by 1%" onClick={() => step(-1)} disabled={hydration <= min}>
+        <StepButton label={`Lower ${label.toLowerCase()} by 1%`} onClick={() => step(-1)} disabled={hydration <= min}>
           <MinusIcon />
         </StepButton>
         <input
@@ -101,10 +107,10 @@ export default function HydrationControl({
           max={max}
           value={hydration}
           onChange={e => onChange(Number(e.target.value))}
-          aria-label="Hydration"
-          aria-valuetext={`${hydration}%`}
+          aria-label={label}
+          aria-valuetext={`${formatPercent(hydration)}%`}
         />
-        <StepButton label="Raise hydration by 1%" onClick={() => step(1)} disabled={hydration >= max}>
+        <StepButton label={`Raise ${label.toLowerCase()} by 1%`} onClick={() => step(1)} disabled={hydration >= max}>
           <PlusIcon />
         </StepButton>
       </div>
