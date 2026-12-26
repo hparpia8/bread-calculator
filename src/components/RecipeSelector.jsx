@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { describeRecipe } from '../lib/ingredients'
 import { CheckIcon, ChevronUpDownIcon, CloseIcon } from './Icons'
 
@@ -11,6 +11,15 @@ export default function RecipeSelector({ recipes, selectedRecipe, onSelect }) {
   const dialogRef = useRef(null)
   const titleRef = useRef(null)
   const close = () => dialogRef.current?.close()
+
+  // Wider screens hide the sheet. If it were still open then (a phone turned
+  // sideways), it would be an invisible modal that blocks the whole page.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 48rem)')
+    const closeIfWide = () => { if (wide.matches) dialogRef.current?.close() }
+    wide.addEventListener('change', closeIfWide)
+    return () => wide.removeEventListener('change', closeIfWide)
+  }, [])
 
   function open() {
     dialogRef.current?.showModal()
