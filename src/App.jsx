@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { calcFromDoughWeight, calcFromFlour, resolveIngredients } from './lib/calculator'
-import { deleteRecipe, loadRecipes, saveRecipe, toRecipe } from './lib/customRecipes'
+import { STORAGE_KEY, deleteRecipe, loadRecipes, saveRecipe, toRecipe } from './lib/customRecipes'
+import { adjustWater, currentWater } from './lib/water'
 import RecipeForm from './components/RecipeForm'
 import RecipeSelector from './components/RecipeSelector'
 import InputModeToggle from './components/InputModeToggle'
@@ -29,7 +30,8 @@ function App() {
   const [formFor, setFormFor] = useState(null)
   const [inputMode, setInputMode] = useState('flour') // 'flour' | 'dough'
   const [inputValue, setInputValue] = useState('')
-  const [hydration, setHydration] = useState(builtInRecipes[0].hydrationDefault)
+  const [adjustedWater, setAdjustedWater] = useState(null)
+  const hydration = currentWater(selectedRecipe, adjustedWater)
   // Ingredient id -> the grams it was ticked at. A tick only holds while that
   // amount still stands, so changing the batch can't leave a stale one behind.
   const [weighed, setWeighed] = useState({})
@@ -37,20 +39,27 @@ function App() {
   function handleRecipeSelect(recipe) {
     if (recipe.id !== selectedRecipe.id) setWeighed({})
     setSelectedId(recipe.id)
-    setHydration(recipe.hydrationDefault)
+    setAdjustedWater(null)
   }
 
-  // Both return false when the browser won't store the change.
+  // Another tab changed the list. Without this, an edit here could undo it.
+  useEffect(() => {
+    // The key is null when all of the site's storage was cleared.
+    const reload = e => {
+      if (e.key === STORAGE_KEY || e.key === null) setSavedRecipes(loadRecipes())
+    }
+    window.addEventListener('storage', reload)
+    return () => window.removeEventListener('storage', reload)
+  }, [])
+
+  // Both return false when the change wasn't stored.
   function handleRecipeSave(saved) {
     const next = saveRecipe(saved)
     if (!next) return false
     setSavedRecipes(next)
-    // Changing another recipe leaves the batch being weighed alone.
-    if (!formFor.saved || saved.id === selectedRecipe.id) {
-      setWeighed({})
-      setSelectedId(saved.id)
-      setHydration(toRecipe(saved).hydrationDefault)
-    }
+    // An edit leaves the batch being weighed alone: ticks and the water setting
+    // drop out by themselves where the edit changed them.
+    if (!formFor.saved) handleRecipeSelect(saved)
     return true
   }
 
@@ -128,7 +137,7 @@ function App() {
               recipeDefault={selectedRecipe.hydrationDefault}
               min={selectedRecipe.hydrationMin}
               max={selectedRecipe.hydrationMax}
-              onChange={setHydration}
+              onChange={value => setAdjustedWater(adjustWater(selectedRecipe, value))}
             />
           )}
         </div>
