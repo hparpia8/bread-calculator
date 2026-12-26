@@ -30,5 +30,7 @@ Radio Canada Big, one variable file (Latin, 400 to 700), self-hosted for offline
 
 - Targets are at least 44px, 48px or more for the ones used mid-bake.
 - Every slider has step buttons and a typed value beside it.
+- Controls that open something (the recipe picker on phones) are outlined, labelled fields on the sheet colour. Controls that switch something in place are filled wells. The batch weight is the only underlined value.
+- Groups in the field sit further apart than the parts inside them.
 - Rows are real checkboxes. A tick clears itself if that ingredient's amount changes.
 - Motion only shows a change of state and is switched off by `prefers-reduced-motion`.

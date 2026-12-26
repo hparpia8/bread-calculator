@@ -3,8 +3,8 @@ import { describeRecipe } from '../lib/ingredients'
 import { CheckIcon, ChevronDownIcon, CloseIcon } from './Icons'
 
 /**
- * Phones: the recipe name is one big button that opens a bottom sheet, so all
- * six recipes are readable at once instead of hiding in a sideways scroller.
+ * Phones: one outlined, labelled field that opens a bottom sheet, so all six
+ * recipes are readable at once instead of hiding in a sideways scroller.
  * Wider screens: the same recipes stay open as a two-column grid.
  */
 export default function RecipeSelector({ recipes, selectedRecipe, onSelect }) {
@@ -18,42 +18,47 @@ export default function RecipeSelector({ recipes, selectedRecipe, onSelect }) {
         onClick={() => dialogRef.current?.showModal()}
         aria-haspopup="dialog"
         aria-label={`Recipe: ${selectedRecipe.name}. Change recipe`}
-        className="flex min-h-13 min-w-0 flex-1 short:min-h-11 items-center justify-between gap-2
-                   rounded-2xl text-left md:hidden"
+        className="flex min-h-14 w-full items-center justify-between gap-2 rounded-2xl border-2
+                   border-field-ink bg-sheet px-3.5 text-left transition-colors duration-150
+                   active:bg-sheet-tint short:min-h-13 md:hidden"
       >
-        <span
-          className={`leading-tight font-bold tracking-tight text-balance ${
-            selectedRecipe.name.length > 18 ? 'text-xl' : 'text-2xl'
-          }`}
-        >
-          {selectedRecipe.name}
+        <span className="min-w-0">
+          <span className="block text-sm leading-4 font-medium text-field-soft">Recipe</span>
+          <span
+            className={`block leading-6 font-bold tracking-tight ${
+              selectedRecipe.name.length > 18 ? 'text-lg' : 'text-xl'
+            }`}
+          >
+            {selectedRecipe.name}
+          </span>
         </span>
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-field-well">
-          <ChevronDownIcon />
-        </span>
+        <ChevronDownIcon className="size-6 shrink-0" />
       </button>
 
-      <div role="group" aria-label="Recipe" className="hidden grid-cols-2 gap-2 md:grid">
-        {recipes.map(recipe => {
-          const isSelected = recipe.id === selectedRecipe.id
-          return (
-            <button
-              key={recipe.id}
-              type="button"
-              aria-pressed={isSelected}
-              title={describeRecipe(recipe)}
-              onClick={() => onSelect(recipe)}
-              className={`min-h-13 rounded-xl px-4 py-2 text-left leading-tight font-semibold text-balance
-                          transition-colors duration-150 ${
-                            isSelected
-                              ? 'bg-solid text-on-solid'
-                              : 'bg-field-well/45 text-field-ink hover:bg-field-well'
-                          }`}
-            >
-              {recipe.name}
-            </button>
-          )
-        })}
+      <div className="hidden md:block">
+        <p id="recipe-label" className="mb-2 leading-5 font-semibold">Recipe</p>
+        <div role="group" aria-labelledby="recipe-label" className="grid grid-cols-2 gap-2">
+          {recipes.map(recipe => {
+            const isSelected = recipe.id === selectedRecipe.id
+            return (
+              <button
+                key={recipe.id}
+                type="button"
+                aria-pressed={isSelected}
+                title={describeRecipe(recipe)}
+                onClick={() => onSelect(recipe)}
+                className={`min-h-12 rounded-xl px-4 py-2 text-left leading-tight font-semibold text-balance
+                            transition-colors duration-150 ${
+                              isSelected
+                                ? 'bg-solid text-on-solid'
+                                : 'bg-field-well/45 text-field-ink hover:bg-field-well'
+                            }`}
+              >
+                {recipe.name}
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       <dialog

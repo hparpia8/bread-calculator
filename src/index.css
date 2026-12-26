@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Phones with the browser bars showing: tighten up so every row still fits. */
-@custom-variant short (@media (width < 48rem) and (height < 46rem));
+@custom-variant short (@media (width < 48rem) and (height < 48rem));
 /* Laptops and larger, with height to spare. */
 @custom-variant roomy (@media (width >= 64rem) and (height >= 50rem));
 

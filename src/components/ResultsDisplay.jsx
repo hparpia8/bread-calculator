@@ -53,7 +53,7 @@ export default function ResultsDisplay({
           return (
             <li key={ing.id} className="flex flex-1">
               <label
-                className="flex min-h-13 w-full items-center gap-3 short:min-h-11.5 has-focus-visible:outline-3
+                className="flex min-h-13 w-full items-center gap-3 short:min-h-11 has-focus-visible:outline-3
                            has-focus-visible:-outline-offset-2 has-focus-visible:outline-ink
                            md:min-h-[clamp(5rem,13dvh,9rem)] md:gap-5 md:rounded-2xl md:px-4 md:has-enabled:hover:bg-sheet-tint"
               >

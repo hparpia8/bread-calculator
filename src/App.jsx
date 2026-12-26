@@ -63,13 +63,13 @@ function App() {
                    md:grid md:grid-cols-[minmax(21rem,2fr)_auto_minmax(0,3fr)]"
       >
         <div
-          className="flex flex-col gap-3 bg-field px-4 pb-3 text-field-ink short:gap-1 short:pb-2
+          className="flex flex-col gap-5 bg-field px-4 pb-3 text-field-ink short:gap-2 short:pb-2
                      pt-[max(0.5rem,env(safe-area-inset-top))]
-                     md:sticky md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 lg:p-10"
+                     md:sticky md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 lg:px-10"
         >
-          <header className="flex items-center gap-3 md:contents">
+          <header className="md:contents">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-solid text-on-solid">
+              <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-solid text-on-solid md:grid">
                 <WheatIcon className="size-7" />
               </span>
               <h1 className="sr-only md:not-sr-only md:text-xl md:font-bold">Dough Calculator</h1>

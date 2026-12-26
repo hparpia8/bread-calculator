@@ -23,7 +23,7 @@ export default function PrimaryInput({ inputMode, value, onChange }) {
   return (
     <div>
       <label
-        className="flex h-24 cursor-text items-center gap-2 short:h-18 roomy:h-32 border-b-2 border-field-ink
+        className="flex h-24 cursor-text items-center gap-2 short:h-17 roomy:h-32 border-b-2 border-field-ink
                    focus-within:border-b-4"
       >
         <span className="sr-only">{label} in grams</span>
