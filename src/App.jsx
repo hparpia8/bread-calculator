@@ -108,7 +108,6 @@ function App() {
         <ResultsDisplay
           recipe={selectedRecipe}
           ingredients={ingredients}
-          hasAmounts={results !== null}
           totalGrams={totalGrams}
           isWeighed={isWeighed}
           onToggleWeighed={handleToggleWeighed}
