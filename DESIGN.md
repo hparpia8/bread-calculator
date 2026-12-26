@@ -4,7 +4,7 @@ The calculator has two jobs: set the batch once, then weigh it out one ingredien
 
 ## Structure
 
-- **Field** (toasted crust, dark toasted brown at night): recipe, weight, hydration.
+- **Field** (golden crust with espresso ink, dark toasted brown at night): recipe, weight, hydration.
 - **Sheet** (white, deep brown at night): the weigh list and the total.
 - **Dough band**: the stripe on the seam between them, one segment per ingredient, sized by baker's percentage. It is the only decoration, and it carries data. Horizontal on phones, vertical from 768px.
 
