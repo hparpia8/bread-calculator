@@ -163,8 +163,9 @@ export function toRecipe(saved) {
         name: row.name,
         percentage: percentage(row),
         tone: toneFor(row.name),
-        // Small amounts such as yeast keep a decimal, like the built-in yeast.
-        ...(percentage(row) < 2 && { precision: 1 }),
+        // Small amounts such as yeast keep a decimal, like the built-in yeast,
+        // and so does anything typed with one: 2.5 g must not turn into 3.
+        ...((percentage(row) < 2 || !Number.isInteger(row.amount)) && { precision: 1 }),
       })),
     ],
   }

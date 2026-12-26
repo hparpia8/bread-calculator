@@ -73,12 +73,23 @@ describe('toRecipe', () => {
     expect(Math.abs(total - 1100)).toBeLessThan(2)
   })
 
+  it.each([
+    [100, [['Salt', 2.4], ['Instant yeast', 2.5]]],
+    [250, [['Honey', 12.5], ['Salt', 5.5], ['Instant yeast', 0.8]]],
+  ])('gives decimals back as typed, for %i g of flour', (flour, others) => {
+    const saved = recipe('Small', [['Flour', flour]], 65, others)
+    const result = toRecipe(saved)
+    expect(grams(calcFromFlour(flour, result, result.hydrationDefault))).toEqual(amounts(saved))
+  })
+
   it('typed as percentages, matches the built-in recipe at every weight to 5 kg', () => {
     const typed = toRecipe(recipe('Typed', [['Flour', 100]], 78, [['Salt', 2.2], ['Instant yeast', 0.3]]))
     for (let flour = 1; flour <= 5000; flour++) {
-      const own = grams(calcFromFlour(flour, typed, typed.hydrationDefault))
-      const builtIn = grams(calcFromFlour(flour, saturdayWhite, 78))
-      if (own.join() !== builtIn.join()) throw new Error(`${flour} g: ${own}, expected ${builtIn}`)
+      const [flourOwn, waterOwn, saltOwn, yeastOwn] = grams(calcFromFlour(flour, typed, typed.hydrationDefault))
+      const [f, water, salt, yeast] = grams(calcFromFlour(flour, saturdayWhite, 78))
+      // Salt was typed with a decimal, so it keeps one. The built-in rounds it.
+      const same = flourOwn === f && waterOwn === water && yeastOwn === yeast && Math.abs(saltOwn - salt) < 0.61
+      if (!same) throw new Error(`${flour} g: ${[flourOwn, waterOwn, saltOwn, yeastOwn]}`)
     }
   })
 
