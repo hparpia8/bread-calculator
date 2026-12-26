@@ -18,8 +18,8 @@
    Every colour below flips with the system's light or dark setting. */
 :root {
   color-scheme: light;
-  --field: #f3a35c;
-  --field-well: #e18a42;
+  --field: #ffb974;
+  --field-well: #f29b4e;
   --field-ink: #12291f;
   --field-soft: #3b3015;
   --sheet: #ffffff;
