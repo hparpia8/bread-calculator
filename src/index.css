@@ -30,23 +30,27 @@
   --solid: #12291f;
   --on-solid: #ffd0a3;
   --strip: #12291f;
+  --mark: #12291f;
+  --shade: 5 11 8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --field: #17362a;
-    --field-well: #0e251b;
-    --field-ink: #ffd0a3;
-    --field-soft: #c0ceb4;
-    --sheet: #0b1510;
-    --sheet-tint: #14221b;
-    --ink: #f2f6ee;
-    --ink-soft: #a3b5aa;
-    --line: #24362d;
+    --field: #633620;
+    --field-well: #472413;
+    --field-ink: #ffd6ae;
+    --field-soft: #e8c3a4;
+    --sheet: #2a180f;
+    --sheet-tint: #3b2316;
+    --ink: #fdf1e6;
+    --ink-soft: #d2b39c;
+    --line: #523322;
     --solid: #f3a35c;
-    --on-solid: #12291f;
-    --strip: #050b08;
+    --on-solid: #2a150b;
+    --strip: #170c06;
+    --mark: #2a150b;
+    --shade: 20 9 3;
   }
 }
 
@@ -68,7 +72,7 @@
 
   /* Ingredient colours, shared by the dough band and the tick boxes.
      `mark` is the check drawn on top of them, dark in both themes. */
-  --color-mark: #12291f;
+  --color-mark: var(--mark);
   --color-flour: #fbe0bd;
   --color-grain: #b8743a;
   --color-water: #63aeea;
@@ -188,7 +192,8 @@
   }
 
   .picker::backdrop {
-    background: rgb(5 11 8 / 0.55);
+    /* Older Safari doesn't pass variables to ::backdrop, hence the fallback. */
+    background: rgb(var(--shade, 5 11 8) / 0.55);
   }
 
   @starting-style {

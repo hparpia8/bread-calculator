@@ -14,7 +14,7 @@ export default function UpdatePrompt() {
       role="status"
       className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 mx-auto
                  flex max-w-md items-center gap-1 rounded-2xl bg-solid py-2 pr-2 pl-5
-                 text-on-solid shadow-[0_8px_24px_rgb(5_11_8/0.35)]"
+                 text-on-solid shadow-[0_8px_24px_rgb(var(--shade)/0.35)]"
     >
       <span className="flex-1 font-semibold">Update available</span>
       <button
