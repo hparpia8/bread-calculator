@@ -141,6 +141,14 @@ describe('readForm', () => {
     expect(toRecipe(saved).hydrationDefault).toBeNull()
   })
 
+  it('never asks to remove a row that has no remove button', () => {
+    const form = filled()
+    form.water = row('Cold water', '')
+    expect(readForm(form).recipe.water).toBeNull()
+    form.flours = [row('Strong flour', '')]
+    expect(readForm(form).errors[form.flours[0].id].amount).toBe('Add the flour amount')
+  })
+
   it('asks for a name and some flour', () => {
     const form = toForm()
     const { errors, recipe: saved } = readForm(form)

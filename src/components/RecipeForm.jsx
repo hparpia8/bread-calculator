@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { NAME_LIMIT, emptyRow, previewForm, readForm, toForm } from '../lib/customRecipes'
 import { formatPercent } from '../lib/ingredients'
 import { CloseIcon, PlusIcon } from './Icons'
@@ -17,9 +18,9 @@ function IngredientRow({ row, percentage, error, note, onChange, onRemove }) {
   return (
     <li className="flex items-center gap-2 border-b border-line">
       <label className="flex min-h-16 min-w-0 flex-1 flex-col justify-center py-1.5">
-        <span className="sr-only">Ingredient name</span>
         <input
           type="text"
+          aria-label="Ingredient name"
           value={row.name}
           onChange={e => onChange({ ...row, name: e.target.value })}
           placeholder="Ingredient"
@@ -148,16 +149,29 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
     else setAsking('discard')
   }
 
-  function focusSoon(selector) {
-    requestAnimationFrame(() => dialogRef.current?.querySelector(selector)?.focus())
+  // Shows the change at once and moves focus while the tap is still being
+  // handled. iPhone only opens the keyboard for a box focused that way.
+  function updateThenFocus(update, selector) {
+    flushSync(update)
+    dialogRef.current?.querySelector(selector)?.focus()
+  }
+
+  // The question's own buttons are gone afterwards, so focus needs a new place.
+  function stopAsking() {
+    updateThenFocus(() => setAsking(null), asking === 'delete' ? '[data-delete]' : 'h2')
+  }
+
+  // Esc asks before throwing away what was typed, and takes back a question.
+  function handleEscape() {
+    if (asking) stopAsking()
+    else requestClose()
   }
 
   function handleSubmit(e) {
     e.preventDefault()
     const { recipe } = readForm(form, saved?.id)
     if (!recipe) {
-      setTriedToSave(true)
-      focusSoon('[aria-invalid="true"]')
+      updateThenFocus(() => setTriedToSave(true), '[aria-invalid="true"]')
     } else if (onSave(recipe)) {
       close()
     } else {
@@ -187,13 +201,17 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
   const updateIn = group => row =>
     setForm(f => ({ ...f, [group]: f[group].map(r => (r.id === row.id ? row : r)) }))
   function removeFrom(group, id) {
-    setForm(f => ({ ...f, [group]: f[group].filter(r => r.id !== id) }))
     // The pressed button is gone, so focus goes to the one that adds a row back.
-    focusSoon(`[data-group="${group}"] > button`)
+    updateThenFocus(
+      () => setForm(f => ({ ...f, [group]: f[group].filter(r => r.id !== id) })),
+      `[data-group="${group}"] > button`,
+    )
   }
   function addTo(group) {
-    setForm(f => ({ ...f, [group]: [...f[group], emptyRow()] }))
-    focusSoon(`[data-group="${group}"] li:last-child input`)
+    updateThenFocus(
+      () => setForm(f => ({ ...f, [group]: [...f[group], emptyRow()] })),
+      `[data-group="${group}"] li:last-child input`,
+    )
   }
 
   const rowsOf = group => form[group].map(row => (
@@ -214,8 +232,16 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
       ref={dialogRef}
       aria-labelledby="recipe-form-title"
       onClose={onClose}
-      // Esc asks first when something was typed. A tap outside does nothing.
-      onCancel={e => { e.preventDefault(); requestClose() }}
+      // Only the form decides when it closes. Chrome lets a page refuse Esc or
+      // Back once, and a second press would close it with everything typed.
+      closedby="none"
+      onKeyDown={e => {
+        if (e.key !== 'Escape' || e.nativeEvent.isComposing) return
+        e.preventDefault()
+        handleEscape()
+      }}
+      // For browsers that don't know closedby yet.
+      onCancel={e => { e.preventDefault(); handleEscape() }}
       className="picker mx-0 mt-auto mb-0 h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] max-h-none w-full
                  max-w-none overflow-hidden rounded-t-3xl bg-sheet text-ink
                  md:m-auto md:h-fit md:max-w-xl md:rounded-3xl"
@@ -254,8 +280,9 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
           <div className="flex flex-col gap-3 border-b border-line px-4 py-3">
             {storageFailed && (
               <p role="alert" className="font-medium text-danger">
-                This browser didn’t store the change. Private browsing or full storage can cause that.
-                Free up space or leave private browsing, then try again.
+                The change wasn’t saved. This browser’s storage is full or blocked, or a newer version
+                of the app has used it. Free up space, leave private browsing or update the app, then
+                try again.
               </p>
             )}
             {asking === 'discard' && (
@@ -264,7 +291,7 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
                 yes="Leave"
                 no="Keep editing"
                 onYes={close}
-                onNo={() => setAsking(null)}
+                onNo={stopAsking}
               />
             )}
           </div>
@@ -343,11 +370,12 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
                 yes="Delete"
                 no="Keep it"
                 onYes={handleDelete}
-                onNo={() => setAsking(null)}
+                onNo={stopAsking}
               />
             ) : (
               <button
                 type="button"
+                data-delete
                 onClick={() => setAsking('delete')}
                 className="min-h-12 rounded-xl border border-danger font-semibold text-danger"
               >

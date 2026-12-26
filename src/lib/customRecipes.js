@@ -56,22 +56,22 @@ export function toForm(saved) {
     }
   }
   const asText = row => ({ ...row, amount: String(row.amount) })
-  // Water and an only flour have no remove button, so they may be emptied.
-  const fixed = row => ({ ...asText(row), startedAs: row.name })
   return {
     name: saved.name,
-    flours: saved.flours.map(saved.flours.length === 1 ? fixed : asText),
-    water: saved.water ? fixed(saved.water) : startingRow('Water'),
+    flours: saved.flours.map(asText),
+    water: saved.water ? asText(saved.water) : startingRow('Water'),
     others: saved.others.map(asText),
   }
 }
 
-function checkRow(row) {
+// `canRemove` is false for the water and an only flour. The form has no remove
+// button for them, so they may be left empty under any name.
+function checkRow(row, canRemove) {
   const name = row.name.trim()
   const amount = parseAmount(row.amount)
   if (Number.isNaN(amount)) return { error: { amount: 'Use a number, like 320 or 1.5' } }
   if (amount === null) {
-    const untouched = name === '' || name === row.startedAs
+    const untouched = !canRemove || name === '' || name === row.startedAs
     return untouched ? {} : { error: { amount: 'Add an amount, or remove this row' } }
   }
   if (name === '') return { error: { name: 'Name this ingredient' } }
@@ -84,8 +84,8 @@ function checkRow(row) {
  */
 export function readForm(form, id = newId()) {
   const errors = {}
-  const read = rows => rows.flatMap(row => {
-    const checked = checkRow(row)
+  const read = (rows, canRemove = true) => rows.flatMap(row => {
+    const checked = checkRow(row, canRemove)
     if (checked.error) errors[row.id] = checked.error
     return checked.row ?? []
   })
@@ -93,8 +93,8 @@ export function readForm(form, id = newId()) {
   const name = form.name.trim()
   if (name === '') errors.name = 'Give your recipe a name'
 
-  const flours = read(form.flours)
-  const [water = null] = read([form.water])
+  const flours = read(form.flours, form.flours.length > 1)
+  const [water = null] = read([form.water], false)
   const others = read(form.others)
 
   const firstFlour = form.flours[0]
