@@ -38,8 +38,8 @@ export function WheatIcon({ className }) {
   )
 }
 
-export function ChevronDownIcon({ className }) {
-  return <Icon className={className}><path d="m6 9 6 6 6-6" /></Icon>
+export function ChevronUpDownIcon({ className }) {
+  return <Icon className={className}><path d="m7.5 9.5 4.5-4.5 4.5 4.5M7.5 14.5l4.5 4.5 4.5-4.5" /></Icon>
 }
 
 export function CheckIcon({ className }) {

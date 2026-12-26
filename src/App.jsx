@@ -63,25 +63,25 @@ function App() {
                    md:grid md:grid-cols-[minmax(21rem,2fr)_auto_minmax(0,3fr)]"
       >
         <div
-          className="flex flex-col gap-5 bg-field px-4 pb-3 text-field-ink short:gap-2 short:pb-2
-                     pt-[max(0.5rem,env(safe-area-inset-top))]
-                     md:sticky md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 lg:px-10"
+          className="flex grow flex-col justify-between gap-4 bg-field px-4 pb-3 text-field-ink short:gap-2 short:pb-2
+                     pt-[max(0.5rem,env(safe-area-inset-top))] short:pt-[max(0.375rem,env(safe-area-inset-top))]
+                     md:sticky md:justify-start md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 lg:px-10"
         >
-          <header className="md:contents">
-            <div className="flex items-center gap-3">
-              <span className="hidden size-10 shrink-0 place-items-center rounded-xl bg-solid text-on-solid md:grid">
-                <WheatIcon className="size-7" />
-              </span>
-              <h1 className="sr-only md:not-sr-only md:text-xl md:font-bold">Dough Calculator</h1>
-            </div>
-            <RecipeSelector
-              recipes={recipes}
-              selectedRecipe={selectedRecipe}
-              onSelect={handleRecipeSelect}
-            />
+          <header className="flex items-center gap-2.5 md:gap-3">
+            <span className="grid size-9 shrink-0 place-items-center rounded-[0.625rem] bg-solid
+                             text-on-solid short:size-8 md:size-10 md:rounded-xl">
+              <WheatIcon className="size-6 md:size-7" />
+            </span>
+            <h1 className="text-lg font-bold tracking-tight md:text-xl">Dough Calculator</h1>
           </header>
 
-          <div className="flex flex-col gap-2 md:gap-4">
+          <RecipeSelector
+            recipes={recipes}
+            selectedRecipe={selectedRecipe}
+            onSelect={handleRecipeSelect}
+          />
+
+          <div className="flex flex-col gap-2 short:gap-1 md:gap-4">
             <InputModeToggle inputMode={inputMode} onToggle={setInputMode} />
             <PrimaryInput inputMode={inputMode} value={inputValue} onChange={setInputValue} />
           </div>

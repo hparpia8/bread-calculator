@@ -9,7 +9,7 @@ export default function DoughBand({ ingredients }) {
   return (
     <div
       aria-hidden="true"
-      className="flex h-5 gap-0.5 bg-strip py-1 short:h-4 md:sticky md:top-0 md:h-dvh md:w-7 md:flex-col md:px-1.5 md:py-0"
+      className="flex h-4 gap-0.5 bg-strip py-1 short:h-3 short:py-0.5 md:sticky md:top-0 md:h-dvh md:w-7 md:flex-col md:px-1.5 md:py-0"
     >
       {ingredients.map(ing => (
         <div

@@ -37,7 +37,7 @@ export default function ResultsDisplay({
   return (
     <section
       aria-labelledby="weigh-list-title"
-      className="flex flex-1 flex-col bg-sheet md:min-h-dvh md:px-6 lg:px-12"
+      className="flex grow-3 flex-col bg-sheet md:min-h-dvh md:px-6 lg:px-12"
     >
       <h2
         id="weigh-list-title"
@@ -53,7 +53,7 @@ export default function ResultsDisplay({
           return (
             <li key={ing.id} className="flex flex-1">
               <label
-                className="flex min-h-13 w-full items-center gap-3 short:min-h-11 has-focus-visible:outline-3
+                className="flex min-h-12 w-full items-center gap-3 short:min-h-11 has-focus-visible:outline-3
                            has-focus-visible:-outline-offset-2 has-focus-visible:outline-ink
                            md:min-h-[clamp(5rem,13dvh,9rem)] md:gap-5 md:rounded-2xl md:px-4 md:has-enabled:hover:bg-sheet-tint"
               >
@@ -98,8 +98,8 @@ export default function ResultsDisplay({
       </ul>
 
       <div
-        className="sticky bottom-0 flex min-h-16 items-center justify-between gap-3 border-t-2 border-ink
-                   bg-sheet px-4 pb-[env(safe-area-inset-bottom)] short:min-h-13
+        className="sticky bottom-0 flex min-h-14 items-center justify-between gap-3 border-t-2 border-ink
+                   bg-sheet px-4 pb-[env(safe-area-inset-bottom)] short:min-h-12
                    md:min-h-[clamp(5rem,14dvh,10rem)]"
       >
         <div className="flex flex-wrap items-center gap-x-4">

@@ -49,10 +49,10 @@ export default function HydrationControl({
     <div
       role="group"
       aria-labelledby="hydration-label"
-      className="flex flex-col gap-2 short:mt-2 md:gap-3"
+      className="flex flex-col gap-2 pt-1 short:gap-1.5 short:pt-1.5 md:gap-3 md:pt-0"
     >
-      {/* 36px tall, but the two targets in it keep 44px by spilling into the gaps. */}
-      <div className="flex h-9 items-center gap-3">
+      {/* Shorter than its two targets, which keep 44px by spilling into the gaps. */}
+      <div className="flex h-9 items-center gap-3 short:h-8">
         <span id="hydration-label" className="text-lg font-semibold">Hydration</span>
 
         {hydration !== recipeDefault && (
@@ -68,7 +68,7 @@ export default function HydrationControl({
 
         <label className="-mr-2 ml-auto flex min-h-11 cursor-text items-center rounded-xl px-2 text-3xl
                           font-bold tracking-tight transition-colors duration-150 hover:bg-field-well/45
-                          focus-within:bg-field-well/45 focus-within:outline-3 focus-within:-outline-offset-2">
+                          focus-within:bg-field-well/45 focus-within:outline-2 focus-within:-outline-offset-2">
           <span className="sr-only">Hydration percentage</span>
           <input
             type="number"

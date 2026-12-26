@@ -23,7 +23,7 @@ export default function PrimaryInput({ inputMode, value, onChange }) {
   return (
     <div>
       <label
-        className="flex h-24 cursor-text items-center gap-2 short:h-17 roomy:h-32 border-b-2 border-field-ink
+        className="flex h-22 cursor-text items-center gap-2 short:h-16 border-b-2 md:h-24 roomy:h-32 border-field-ink
                    focus-within:border-b-4"
       >
         <span className="sr-only">{label} in grams</span>
@@ -43,7 +43,7 @@ export default function PrimaryInput({ inputMode, value, onChange }) {
         <span aria-hidden="true" className="self-end pb-3 text-3xl short:pb-2 font-semibold">g</span>
       </label>
 
-      <div role="group" aria-label={`Quick ${label.toLowerCase()}`} className="mt-3 grid grid-cols-4 short:mt-2 gap-2">
+      <div role="group" aria-label={`Quick ${label.toLowerCase()}`} className="mt-3 grid grid-cols-4 gap-2 short:mt-1.5">
         {PRESETS[inputMode].map(grams => {
           const isSelected = Number(value) === grams
           return (

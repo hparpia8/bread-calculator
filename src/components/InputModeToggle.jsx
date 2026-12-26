@@ -8,7 +8,7 @@ export default function InputModeToggle({ inputMode, onToggle }) {
     <div
       role="group"
       aria-label="Calculate from"
-      className="grid grid-cols-2 gap-1 rounded-2xl bg-field-well/45 p-1"
+      className="grid grid-cols-2 gap-1 rounded-2xl bg-field-well/45 p-1 short:p-0.5"
     >
       {modes.map(mode => {
         const isSelected = inputMode === mode.value
