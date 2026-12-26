@@ -241,7 +241,7 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
         handleEscape()
       }}
       // For browsers that don't know closedby yet.
-      onCancel={e => { e.preventDefault(); handleEscape() }}
+      onCancel={e => { e.preventDefault(); requestClose() }}
       className="picker mx-0 mt-auto mb-0 h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] max-h-none w-full
                  max-w-none overflow-hidden rounded-t-3xl bg-sheet text-ink
                  md:m-auto md:h-fit md:max-w-xl md:rounded-3xl"
