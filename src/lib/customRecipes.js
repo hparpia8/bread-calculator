@@ -16,7 +16,9 @@ const VERSION = 1
 
 export const NAME_LIMIT = 40
 
-const newId = () => crypto.randomUUID()
+// Not crypto.randomUUID(), which is missing on plain http, such as a phone
+// opening the dev server.
+const newId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(36)).join('-')
 
 /* ---------- Amounts ---------- */
 
@@ -180,36 +182,58 @@ const isSavedRecipe = recipe =>
   && (recipe.water === null || isRow(recipe.water))
   && Array.isArray(recipe.others) && recipe.others.every(isRow)
 
-/** Never throws: blocked or damaged storage reads as no recipes. */
-export function loadRecipes() {
+/**
+ * What is stored right now. `entries` is everything in the list, readable or
+ * not. `writable` is false when saving would destroy something: storage is
+ * blocked, or a newer version of the app wrote it.
+ */
+function readStorage() {
+  let text
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY))
-    return Array.isArray(stored?.recipes) ? stored.recipes.filter(isSavedRecipe) : []
+    text = localStorage.getItem(STORAGE_KEY)
   } catch {
-    return []
+    return { entries: [], writable: false }
   }
+  if (text === null) return { entries: [], writable: true }
+  try {
+    const { version, recipes } = JSON.parse(text)
+    if (Array.isArray(recipes)) return { entries: recipes, writable: !(version > VERSION) }
+  } catch {
+    // Not our format. Falls through to the damaged case.
+  }
+  return { entries: [], writable: true, damaged: text }
 }
 
-// Reads again first, so a recipe added in another tab isn't lost.
-// Returns the new list, or null when the browser refused to store it.
+/** Never throws: blocked or damaged storage reads as no recipes. */
+export function loadRecipes() {
+  return readStorage().entries.filter(isSavedRecipe)
+}
+
+// Reads again first, so a recipe added in another tab isn't lost, and passes on
+// entries it can't read instead of dropping them. Returns the new list, or null
+// when it wasn't stored.
 function change(update) {
-  const recipes = update(loadRecipes())
+  const { entries, writable, damaged } = readStorage()
+  if (!writable) return null
+  const recipes = update(entries)
   try {
+    // Keep a copy of what couldn't be read at all, so it can still be rescued.
+    if (damaged) localStorage.setItem(`${STORAGE_KEY}:damaged`, damaged)
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, recipes }))
-    return recipes
+    return recipes.filter(isSavedRecipe)
   } catch {
     return null
   }
 }
 
 export function saveRecipe(recipe) {
-  return change(recipes =>
-    recipes.some(r => r.id === recipe.id)
-      ? recipes.map(r => (r.id === recipe.id ? recipe : r))
-      : [...recipes, recipe],
+  return change(entries =>
+    entries.some(r => r?.id === recipe.id)
+      ? entries.map(r => (r?.id === recipe.id ? recipe : r))
+      : [...entries, recipe],
   )
 }
 
 export function deleteRecipe(id) {
-  return change(recipes => recipes.filter(r => r.id !== id))
+  return change(entries => entries.filter(r => r?.id !== id))
 }

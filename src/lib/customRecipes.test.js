@@ -181,6 +181,29 @@ describe('storage', () => {
     expect(loadRecipes()).toEqual([focaccia])
   })
 
+  it('keeps entries it cannot read when it saves or deletes', () => {
+    const unknown = { id: 'later', name: 'From a later version', steps: [] }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, recipes: [unknown, null, focaccia] }))
+    expect(saveRecipe(bagels)).toEqual([focaccia, bagels])
+    expect(deleteRecipe('Focaccia')).toEqual([bagels])
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).recipes).toEqual([unknown, null, bagels])
+  })
+
+  it('does not overwrite what a newer version of the app stored', () => {
+    const newer = JSON.stringify({ version: 2, recipes: [focaccia] })
+    localStorage.setItem(STORAGE_KEY, newer)
+    expect(loadRecipes()).toEqual([focaccia])
+    expect(saveRecipe(bagels)).toBeNull()
+    expect(deleteRecipe('Focaccia')).toBeNull()
+    expect(localStorage.getItem(STORAGE_KEY)).toBe(newer)
+  })
+
+  it('sets damaged data aside before starting a new list', () => {
+    localStorage.setItem(STORAGE_KEY, '{"recipes":[{"na')
+    expect(saveRecipe(bagels)).toEqual([bagels])
+    expect(localStorage.getItem(`${STORAGE_KEY}:damaged`)).toBe('{"recipes":[{"na')
+  })
+
   it('says so when storage is full or blocked', () => {
     const refuse = () => { throw new Error('QuotaExceededError') }
     vi.stubGlobal('localStorage', fakeStorage({ setItem: refuse }))
