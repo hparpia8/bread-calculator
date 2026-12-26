@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { formatPercent } from '../lib/ingredients'
+import { clampHydration } from '../lib/hydration'
 import { MinusIcon, PlusIcon } from './Icons'
 
 function StepButton({ label, onClick, disabled, children }) {
@@ -36,14 +37,16 @@ export default function HydrationControl({
 
   const shown = draft ?? formatPercent(hydration)
 
-  const clamp = value => Math.min(max, Math.max(min, value))
-  const step = by => onChange(clamp(hydration + by))
-  const fill = `${((hydration - min) / (max - min)) * 100}%`
+  const current = draft ? clampHydration(Number(draft), min, max) : hydration
 
-  function commitDraft() {
-    if (draft) onChange(clamp(Number(draft)))
+  // Every change ends the typing. iOS keeps the field focused when a button is
+  // tapped, so a leftover draft would hide the new value and undo it on blur.
+  function commit(value) {
     setDraft(null)
+    onChange(clampHydration(value, min, max))
   }
+
+  const fill = `${((hydration - min) / (max - min)) * 100}%`
 
   function handleKeyDown(e) {
     // Keys accepted by type="number" that don't apply to a percentage.
@@ -64,7 +67,7 @@ export default function HydrationControl({
         {hydration !== recipeDefault && (
           <button
             type="button"
-            onClick={() => onChange(recipeDefault)}
+            onClick={() => commit(recipeDefault)}
             className="min-h-11 text-base font-medium text-field-soft underline
                        decoration-2 underline-offset-4"
           >
@@ -83,7 +86,7 @@ export default function HydrationControl({
             value={shown}
             onChange={e => setDraft(e.target.value)}
             onFocus={e => e.currentTarget.select()}
-            onBlur={commitDraft}
+            onBlur={() => { if (draft !== null) commit(current) }}
             onKeyDown={handleKeyDown}
             min={min}
             max={max}
@@ -96,7 +99,7 @@ export default function HydrationControl({
       </div>
 
       <div className="flex items-center gap-3">
-        <StepButton label={`Lower ${label.toLowerCase()} by 1%`} onClick={() => step(-1)} disabled={hydration <= min}>
+        <StepButton label={`Lower ${label.toLowerCase()} by 1%`} onClick={() => commit(current - 1)} disabled={current <= min}>
           <MinusIcon />
         </StepButton>
         <input
@@ -106,11 +109,11 @@ export default function HydrationControl({
           min={min}
           max={max}
           value={hydration}
-          onChange={e => onChange(Number(e.target.value))}
+          onChange={e => commit(Number(e.target.value))}
           aria-label={label}
           aria-valuetext={`${formatPercent(hydration)}%`}
         />
-        <StepButton label={`Raise ${label.toLowerCase()} by 1%`} onClick={() => step(1)} disabled={hydration >= max}>
+        <StepButton label={`Raise ${label.toLowerCase()} by 1%`} onClick={() => commit(current + 1)} disabled={current >= max}>
           <PlusIcon />
         </StepButton>
       </div>

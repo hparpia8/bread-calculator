@@ -12,6 +12,7 @@ describe('water', () => {
   it('returns to exactly the recipe\'s own when the figures look the same', () => {
     expect(adjustWater(recipe, recipe.hydrationDefault + 1 - 1)).toBeNull()
     expect(adjustWater(recipe, 63.6)).toBeNull()
+    expect(adjustWater({ id: 'c', hydrationDefault: 8.25 }, 8.3)).toBeNull()
   })
 
   it('drops a change made for another recipe or an older version of this one', () => {

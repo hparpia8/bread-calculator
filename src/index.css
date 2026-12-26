@@ -116,7 +116,9 @@
   }
 
   :focus-visible {
-    outline: 3px solid currentColor;
+    /* Not currentColor: on a selected button that is the light text colour,
+       which nearly vanishes against the ground the ring is drawn on. */
+    outline: 3px solid var(--ring, var(--ink));
     outline-offset: 2px;
   }
 

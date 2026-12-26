@@ -6,7 +6,7 @@ function Amount({ grams, className }) {
     return (
       <span className="text-4xl leading-none font-medium text-ink-soft">
         <span aria-hidden="true">–</span>
-        <span className="sr-only">no amount yet</span>
+        <span className="sr-only">{grams === 0 ? 'under half a gram' : 'no amount yet'}</span>
       </span>
     )
   }
@@ -26,7 +26,6 @@ function Amount({ grams, className }) {
 export default function ResultsDisplay({
   recipe,
   ingredients,
-  hasAmounts,
   totalGrams,
   isWeighed,
   onToggleWeighed,
@@ -37,7 +36,8 @@ export default function ResultsDisplay({
   return (
     <section
       aria-labelledby="weigh-list-title"
-      className="flex grow-3 flex-col bg-sheet md:min-h-dvh md:px-6 lg:px-12"
+      className="flex grow-3 flex-col bg-sheet md:min-h-dvh md:pr-[max(1.5rem,env(safe-area-inset-right))]
+                 md:pl-6 lg:px-12"
     >
       <h2
         id="weigh-list-title"
@@ -61,7 +61,7 @@ export default function ResultsDisplay({
                   type="checkbox"
                   className="sr-only"
                   checked={weighed}
-                  disabled={!hasAmounts}
+                  disabled={!(ing.grams > 0)}
                   onChange={() => onToggleWeighed(ing)}
                 />
                 {/* Hollow with a colour chip until ticked, then filled with a check. */}

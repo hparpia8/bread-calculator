@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { describeRecipe } from '../lib/ingredients'
 import { CheckIcon, ChevronUpDownIcon, CloseIcon, PencilIcon, PlusIcon } from './Icons'
 
@@ -68,6 +68,15 @@ export default function RecipeSelector({
   // Every choice in the sheet also closes it.
   const thenClose = action => value => { close(); action(value) }
 
+  // Wider screens hide the sheet. If it were still open then (a phone turned
+  // sideways), it would be an invisible modal that blocks the whole page.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 48rem)')
+    const closeIfWide = () => { if (wide.matches) dialogRef.current?.close() }
+    wide.addEventListener('change', closeIfWide)
+    return () => wide.removeEventListener('change', closeIfWide)
+  }, [])
+
   function open() {
     dialogRef.current?.showModal()
     // showModal() focuses the first button, and iOS then draws a focus ring
@@ -126,8 +135,8 @@ export default function RecipeSelector({
                     type="button"
                     onClick={() => onEdit(recipe.id)}
                     aria-label={`Edit ${recipe.name}`}
-                    className="absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-xl
-                               focus-visible:-outline-offset-3"
+                    className={`absolute top-1/2 right-0.5 grid size-11 -translate-y-1/2 place-items-center rounded-xl
+                                focus-visible:-outline-offset-3 ${isSelected ? '[--ring:var(--on-solid)]' : ''}`}
                   >
                     <PencilIcon className="size-5" />
                   </button>

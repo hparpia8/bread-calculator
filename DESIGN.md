@@ -41,4 +41,5 @@ Radio Canada Big, one variable file (Latin, 400 to 700), self-hosted for offline
 - On someone's own recipe the slider is called Water, not Hydration: it moves the plain water only, and milk, egg or a starter also count towards hydration.
 - Groups in the field sit further apart than the parts inside them.
 - Rows are real checkboxes. A tick clears itself if that ingredient's amount changes.
+- The focus ring uses `ink`, not the button's own text colour. On a `solid` ground set `--ring` to `on-solid`.
 - Motion only shows a change of state and is switched off by `prefers-reduced-motion`.

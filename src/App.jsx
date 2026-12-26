@@ -3,6 +3,7 @@ import { calcFromDoughWeight, calcFromFlour, resolveIngredients } from './lib/ca
 import { STORAGE_KEY, deleteRecipe, loadRecipes, saveRecipe, toRecipe } from './lib/customRecipes'
 import { adjustWater, currentWater } from './lib/water'
 import RecipeForm from './components/RecipeForm'
+import { keepWeighed } from './lib/weighed'
 import RecipeSelector from './components/RecipeSelector'
 import InputModeToggle from './components/InputModeToggle'
 import PrimaryInput from './components/PrimaryInput'
@@ -32,12 +33,13 @@ function App() {
   const [inputValue, setInputValue] = useState('')
   const [adjustedWater, setAdjustedWater] = useState(null)
   const hydration = currentWater(selectedRecipe, adjustedWater)
-  // Ingredient id -> the grams it was ticked at. A tick only holds while that
-  // amount still stands, so changing the batch can't leave a stale one behind.
+  // Ingredient id -> the grams it was ticked at.
   const [weighed, setWeighed] = useState({})
 
   function handleRecipeSelect(recipe) {
-    if (recipe.id !== selectedRecipe.id) setWeighed({})
+    // Tapping the current one just closes the sheet; it keeps the water setting.
+    if (recipe.id === selectedRecipe.id) return
+    setWeighed({})
     setSelectedId(recipe.id)
     setAdjustedWater(null)
   }
@@ -90,10 +92,16 @@ function App() {
   // Without a weight the list still shows the recipe's percentages.
   const ingredients = results ?? resolveIngredients(selectedRecipe, hydration)
 
-  const isWeighed = ing => ing.grams != null && weighed[ing.id] === ing.grams
+  // A tick is gone for good once its amount changes. Adjusting state while
+  // rendering makes React start over before anything is shown.
+  const stillWeighed = keepWeighed(weighed, ingredients)
+  if (stillWeighed !== weighed) setWeighed(stillWeighed)
+
+  const isWeighed = ing => ing.id in stillWeighed
 
   function handleToggleWeighed(ing) {
-    setWeighed(prev => ({ ...prev, [ing.id]: isWeighed(ing) ? null : ing.grams }))
+    // Unticking stores null, which keepWeighed then drops.
+    setWeighed(prev => ({ ...prev, [ing.id]: ing.id in prev ? null : ing.grams }))
   }
 
   return (
@@ -105,7 +113,7 @@ function App() {
         <div
           className="flex grow flex-col justify-between gap-4 bg-field px-4 pb-3 text-field-ink short:gap-2 short:pb-2
                      pt-[max(0.5rem,env(safe-area-inset-top))] short:pt-[max(0.375rem,env(safe-area-inset-top))]
-                     md:sticky md:justify-start md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 lg:px-10"
+                     md:sticky md:justify-start md:top-0 md:h-dvh md:gap-[clamp(1.25rem,5dvh,4rem)] md:overflow-y-auto md:p-8 md:pl-[max(2rem,env(safe-area-inset-left))] lg:px-10"
         >
           <header className="flex items-center gap-2.5 md:gap-3">
             <span className="grid size-9 shrink-0 place-items-center rounded-[0.625rem] bg-solid
@@ -147,7 +155,6 @@ function App() {
         <ResultsDisplay
           recipe={selectedRecipe}
           ingredients={ingredients}
-          hasAmounts={results !== null}
           totalGrams={totalGrams}
           isWeighed={isWeighed}
           onToggleWeighed={handleToggleWeighed}

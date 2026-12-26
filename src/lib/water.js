@@ -1,5 +1,3 @@
-import { formatPercent } from './ingredients'
-
 /**
  * Where the water slider stands. Only a change by hand is stored, together with
  * the recipe and the default it was made for. If either is different now, for
@@ -11,8 +9,11 @@ export function currentWater(recipe, adjusted) {
   return isCurrent ? adjusted.value : recipe.hydrationDefault
 }
 
-/** The change to store, or null when it shows the same figure as the recipe's own. */
+// The slider works in steps of one decimal, the recipe's own figure may not.
+const toOneDecimal = value => Math.round(value * 10)
+
+/** The change to store, or null when it comes to the recipe's own figure. */
 export function adjustWater(recipe, value) {
-  if (formatPercent(value) === formatPercent(recipe.hydrationDefault)) return null
+  if (toOneDecimal(value) === toOneDecimal(recipe.hydrationDefault)) return null
   return { recipeId: recipe.id, from: recipe.hydrationDefault, value }
 }
