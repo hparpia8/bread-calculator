@@ -1,23 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { NAME_LIMIT, emptyRow, previewForm, readForm, toForm } from '../lib/customRecipes'
-import { formatPercent } from '../lib/ingredients'
-import { CloseIcon, PlusIcon } from './Icons'
+import { NAME_LIMIT, emptyRow, readForm, toForm, totalOf, volumeNote } from '../lib/customRecipes'
+import { UNITS } from '../lib/measures'
+import { ChevronUpDownIcon, CloseIcon, PlusIcon } from './Icons'
 
 // iPhone Safari only: false in a tab, true from the Home Screen, absent elsewhere.
 const inIphoneTab = () => window.navigator.standalone === false
 
 /**
- * One ingredient: its name, its amount and, under the name, what that comes to
- * as a baker's percentage. A message takes the percentage's place when needed.
+ * One ingredient: name, amount and unit. The line under it only appears when
+ * there is something to say: a problem, or what a cup or spoon comes to in grams.
  */
-function IngredientRow({ row, percentage, error, note, onChange, onRemove }) {
+function IngredientRow({ row, error, onChange, onRemove }) {
   const messageId = `${row.id}-message`
   const label = row.name.trim() || 'new ingredient'
-  const message = error?.name ?? error?.amount
+  const problem = error?.name ?? error?.amount
+  const message = problem ?? volumeNote(row)
   return (
-    <li className="flex items-center gap-2 border-b border-line">
-      <label className="flex min-h-16 min-w-0 flex-1 flex-col justify-center py-1.5">
+    <li className="border-b border-line py-2">
+      <div className="flex items-center gap-2">
         <input
           type="text"
           aria-label="Ingredient name"
@@ -29,58 +30,77 @@ function IngredientRow({ row, percentage, error, note, onChange, onRemove }) {
           autoComplete="off"
           aria-invalid={error?.name ? true : undefined}
           aria-describedby={messageId}
-          className="w-full rounded-sm bg-transparent text-lg leading-snug font-semibold
-                     outline-offset-4 placeholder:font-medium placeholder:text-ink-soft"
+          className="h-12 min-w-0 flex-1 rounded-lg bg-transparent text-lg font-semibold text-ellipsis
+                     placeholder:font-medium placeholder:text-ink-soft"
         />
-        <span
-          id={messageId}
-          className={`min-h-5 text-[0.9375rem] leading-5 ${message ? 'font-medium text-danger' : 'text-ink-soft'}`}
+        <div
+          className={`flex h-12 shrink-0 items-stretch rounded-xl border ${
+            error?.amount ? 'border-danger' : 'border-ink-soft'
+          }`}
         >
-          {message ?? (percentage === null ? note : `${formatPercent(percentage)}%`)}
-        </span>
-      </label>
-      <input
-        type="text"
-        inputMode="decimal"
-        enterKeyHint="next"
-        autoComplete="off"
-        value={row.amount}
-        onChange={e => onChange({ ...row, amount: e.target.value })}
-        onFocus={e => e.currentTarget.select()}
-        placeholder="0"
-        maxLength={9}
-        aria-label={`Amount of ${label}`}
-        aria-invalid={error?.amount ? true : undefined}
-        aria-describedby={messageId}
-        className={`h-12 w-24 shrink-0 rounded-xl border bg-transparent px-3 text-right text-xl font-bold
-                    placeholder:font-medium placeholder:text-ink-soft ${
-                      error?.amount ? 'border-danger' : 'border-ink-soft'
-                    }`}
-      />
-      {onRemove ? (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`Remove ${label}`}
-          className="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-soft
-                     hover:bg-sheet-tint active:bg-sheet-tint"
-        >
-          <CloseIcon className="size-4" />
-        </button>
-      ) : (
-        <span className="-mr-2 w-11 shrink-0" />
-      )}
+          <input
+            type="text"
+            // The number pad has no slash, which "1 1/2 cups" needs.
+            inputMode={row.unit === 'g' ? 'decimal' : 'text'}
+            enterKeyHint="next"
+            autoComplete="off"
+            value={row.amount}
+            onChange={e => onChange({ ...row, amount: e.target.value })}
+            onFocus={e => e.currentTarget.select()}
+            placeholder="0"
+            maxLength={9}
+            aria-label={`Amount of ${label}`}
+            aria-invalid={error?.amount ? true : undefined}
+            aria-describedby={messageId}
+            className="w-18 rounded-l-xl bg-transparent pr-1 pl-2 text-right text-lg font-bold
+                       placeholder:font-medium placeholder:text-ink-soft"
+          />
+          <span className="relative flex">
+            <select
+              aria-label={`Unit for ${label}`}
+              value={row.unit}
+              onChange={e => onChange({ ...row, unit: e.target.value })}
+              className="w-17 appearance-none rounded-r-xl bg-transparent pr-5 pl-1 text-base text-ink-soft"
+            >
+              {UNITS.map(unit => <option key={unit}>{unit}</option>)}
+            </select>
+            <ChevronUpDownIcon className="pointer-events-none absolute top-1/2 right-1.5 size-4 -translate-y-1/2 text-ink-soft" />
+          </span>
+        </div>
+        {onRemove ? (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Remove ${label}`}
+            className="-mr-3 -ml-1.5 grid size-11 shrink-0 place-items-center rounded-full text-ink-soft
+                       hover:bg-sheet-tint active:bg-sheet-tint"
+          >
+            <CloseIcon className="size-4" />
+          </button>
+        ) : (
+          <span className="-mr-3 -ml-1.5 w-11 shrink-0" />
+        )}
+      </div>
+      <p
+        id={messageId}
+        className={`text-right text-[0.9375rem] leading-5 empty:hidden pr-10 ${
+          problem ? 'font-medium text-danger' : 'text-ink-soft'
+        }`}
+      >
+        {message}
+      </p>
     </li>
   )
 }
 
-function AddRowButton({ children, onClick }) {
+function AddRowButton({ children, onClick, ...rest }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="-ml-2 flex min-h-12 items-center gap-2 rounded-xl px-2 font-semibold
-                 hover:bg-sheet-tint active:bg-sheet-tint"
+      className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-sheet-tint px-2
+                 font-semibold active:bg-line"
+      {...rest}
     >
       <PlusIcon className="size-5" />
       {children}
@@ -117,9 +137,8 @@ function Confirm({ question, yes, no, onYes, onNo }) {
 }
 
 /**
- * Add a recipe, or change or delete one of your own. Amounts are copied from
- * the recipe as written; grams and baker's percentages both work, because only
- * their share of the flour counts.
+ * Add a recipe, or change or delete one of your own. Labels, boxes and messages
+ * only: anything that needs explaining goes in one quiet line at the bottom.
  */
 export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
   const dialogRef = useRef(null)
@@ -132,7 +151,7 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
   const [asking, setAsking] = useState(null) // null | 'discard' | 'delete'
   const [storageFailed, setStorageFailed] = useState(false)
 
-  const { total, percentageOf } = previewForm(form)
+  const total = totalOf(form)
   const errors = triedToSave ? readForm(form).errors : {}
 
   useEffect(() => {
@@ -204,7 +223,7 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
     // The pressed button is gone, so focus goes to the one that adds a row back.
     updateThenFocus(
       () => setForm(f => ({ ...f, [group]: f[group].filter(r => r.id !== id) })),
-      `[data-group="${group}"] > button`,
+      `[data-add="${group}"]`,
     )
   }
   function addTo(group) {
@@ -218,7 +237,6 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
     <IngredientRow
       key={row.id}
       row={row}
-      percentage={percentageOf(row)}
       error={errors[row.id]}
       onChange={updateIn(group)}
       onRemove={
@@ -298,7 +316,7 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
         )}
 
         <div
-          className="flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto overscroll-contain px-4 pt-5
+          className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-4 pt-5
                      pb-[max(2rem,env(safe-area-inset-bottom))] max-md:has-[input:focus]:pb-[45dvh] md:px-6"
         >
           <div>
@@ -322,45 +340,27 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
             <p id="recipe-name-message" className="mt-1.5 font-medium text-danger empty:hidden">
               {errors.name}
             </p>
-            <p className="mt-3 text-pretty text-ink-soft">
-              Copy the amounts in grams. Percentages work too, with flour as 100.
-            </p>
-            {!saved && inIphoneTab() && (
-              <p className="mt-2 text-pretty text-ink-soft">
-                Recipes stay in the place you add them. Add this page to your Home Screen and open it
-                from there first, because Safari can clear a tab’s recipes after a week without a visit.
-              </p>
-            )}
           </div>
 
-          <section aria-labelledby="form-flour" data-group="flours">
-            <h3 id="form-flour" className="font-semibold text-ink-soft">Flour</h3>
-            <ul>{rowsOf('flours')}</ul>
-            <AddRowButton onClick={() => addTo('flours')}>Add flour</AddRowButton>
-          </section>
-
-          <section aria-labelledby="form-water">
-            <h3 id="form-water" className="font-semibold text-ink-soft">Water, adjusted with the slider</h3>
-            <ul>
+          <div>
+            <ul aria-label="Flour" data-group="flours">{rowsOf('flours')}</ul>
+            <ul aria-label="Water">
               <IngredientRow
                 row={form.water}
-                percentage={percentageOf(form.water)}
                 error={errors[form.water.id]}
-                note="Leave empty if there’s none"
                 onChange={water => setForm(f => ({ ...f, water }))}
               />
             </ul>
-          </section>
+            <ul aria-label="Other ingredients" data-group="others">{rowsOf('others')}</ul>
+            <div className="mt-3 flex gap-2">
+              <AddRowButton data-add="flours" aria-label="Add flour" onClick={() => addTo('flours')}>Flour</AddRowButton>
+              <AddRowButton data-add="others" aria-label="Add ingredient" onClick={() => addTo('others')}>Ingredient</AddRowButton>
+            </div>
+          </div>
 
-          <section aria-labelledby="form-others" data-group="others">
-            <h3 id="form-others" className="font-semibold text-ink-soft">Everything else</h3>
-            <ul>{rowsOf('others')}</ul>
-            <AddRowButton onClick={() => addTo('others')}>Add ingredient</AddRowButton>
-          </section>
-
-          <p className="flex items-baseline justify-between border-t-2 border-ink pt-3 pr-11 text-lg font-semibold">
+          <p className="flex items-baseline justify-between text-lg font-semibold">
             Total
-            <output className="text-xl font-bold">{total > 0 ? total : '–'}</output>
+            <output className="text-xl font-bold">{total > 0 ? `${total} g` : '–'}</output>
           </p>
 
           {saved && (
@@ -383,6 +383,13 @@ export default function RecipeForm({ saved, onSave, onDelete, onClose }) {
               </button>
             )
           )}
+
+          <div className="text-[0.9375rem] text-pretty text-ink-soft">
+            <p>You can adjust the water later with the slider.</p>
+            {!saved && inIphoneTab() && (
+              <p className="mt-1">To keep your recipes, add this app to your Home Screen first.</p>
+            )}
+          </div>
         </div>
       </form>
     </dialog>

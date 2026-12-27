@@ -36,7 +36,8 @@ Radio Canada Big, one variable file (Latin, 400 to 700), self-hosted for offline
 - A sheet starts with a title and a 32px close button (44px to tap), then 12px of space before its content. Focus goes to the title, never to Close, because iOS would draw a ring around it.
 - Someone's own recipes come first in the picker, each with a pencil. Built-in ones can't be changed. Add recipe stays in view below the scrolling list.
 - The recipe form is a sheet on phones and a centred window from 768px, with Cancel and Save always at the top. A tap outside it never discards typing.
-- The form asks for amounts as the recipe has them and shows the percentages it works out. A message replaces the percentage on the row it is about, and only after the first try at saving.
+- The form is labels and boxes. What needs explaining goes in one quiet line each at the very bottom. A row only gets a second line for a problem, or for the grams a cup or spoon comes to. Problems show after the first try at saving.
+- Amounts are in grams unless the row's unit says otherwise. Changing the unit never changes the number.
 - Questions (leave without saving, delete) appear in place in the form, not in a second window.
 - On someone's own recipe the slider is called Water, not Hydration: it moves the plain water only, and milk, egg or a starter also count towards hydration.
 - Groups in the field sit further apart than the parts inside them.

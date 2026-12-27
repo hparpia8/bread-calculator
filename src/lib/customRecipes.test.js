@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { calcFromDoughWeight, calcFromFlour } from './calculator.js'
 import {
-  STORAGE_KEY, deleteRecipe, loadRecipes, parseAmount, previewForm, readForm, saveRecipe, toForm, toRecipe,
+  STORAGE_KEY, deleteRecipe, gramsOf, loadRecipes, parseAmount, readForm, saveRecipe, toForm, toRecipe, totalOf,
+  volumeNote,
 } from './customRecipes.js'
 import saturdayWhite from '../data/recipes/saturday-white.json'
 
 let nextId = 0
 const row = (name, amount) => ({ id: `row-${nextId++}`, name, amount })
+const formRow = (name, amount) => ({ ...row(name, amount), unit: 'g' })
 const recipe = (name, flours, water, others) => ({
   id: name,
   name,
@@ -50,11 +52,12 @@ describe('parseAmount', () => {
     ['320', 320], ['1.5', 1.5], ['1,5', 1.5], ['.3', 0.3], ['0,125', 0.125],
     ['1,000', 1000], ['1,250.5', 1250.5], [' 94 g', 94], ['78%', 78],
     ['', null], ['  ', null], ['0', null],
+    ['1/2', 0.5], ['1 1/2', 1.5], ['1-1/2', 1.5], ['½', 0.5], ['1½', 1.5], ['2 ¾', 2.75], ['1⁄4', 0.25], ['0/3', null],
   ])('reads %j as %s', (text, expected) => {
     expect(parseAmount(text)).toBe(expected)
   })
 
-  it.each(['abc', '-5', '1e3', '1.2.3', '2 cups', 'Infinity'])('rejects %j', text => {
+  it.each(['abc', '-5', '1e3', '1.2.3', '2 cups', 'Infinity', '1/0', '1/', '1/2/3', '1.5 1/2'])('rejects %j', text => {
     expect(parseAmount(text)).toBeNaN()
   })
 })
@@ -143,9 +146,9 @@ describe('readForm', () => {
 
   it('never asks to remove a row that has no remove button', () => {
     const form = filled()
-    form.water = row('Cold water', '')
+    form.water = formRow('Cold water', '')
     expect(readForm(form).recipe.water).toBeNull()
-    form.flours = [row('Strong flour', '')]
+    form.flours = [formRow('Strong flour', '')]
     expect(readForm(form).errors[form.flours[0].id].amount).toBe('Add the flour amount')
   })
 
@@ -159,7 +162,7 @@ describe('readForm', () => {
 
   it('points at a row with half of it missing or not a number', () => {
     const form = filled()
-    form.others = [row('Honey', ''), row('', '40'), row('Oil', 'some'), row('', '')]
+    form.others = [formRow('Honey', ''), formRow('', '40'), formRow('Oil', 'some'), formRow('', '')]
     const { errors } = readForm(form)
     expect(errors[form.others[0].id].amount).toBeTruthy()
     expect(errors[form.others[1].id].name).toBeTruthy()
@@ -168,14 +171,69 @@ describe('readForm', () => {
   })
 })
 
-describe('previewForm', () => {
-  it('works out percentages and the total, skipping what is not a number', () => {
-    const form = toForm(shokupan)
-    form.others.push(row('Oil', 'x'))
-    const { total, percentageOf } = previewForm(form)
-    expect(total).toBe(777)
-    expect(percentageOf(form.water)).toBeCloseTo(23.5)
-    expect(percentageOf(form.others.at(-1))).toBeNull()
+describe('cups and spoons', () => {
+  const measured = (name, amount, unit) => ({ id: `m-${nextId++}`, name, amount, unit })
+  const form = () => ({
+    name: 'Honey loaf',
+    flours: [measured('Bread flour', '3 1/2', 'cup')],
+    water: measured('Water', '300', 'ml'),
+    others: [measured('Salt', '2', 'tsp'), measured('Instant yeast', '1½', 'tsp'), measured('Honey', '40', 'g')],
+  })
+
+  it('saves grams, next to what was typed', () => {
+    const { recipe: saved } = readForm(form(), 'x')
+    expect(amounts(saved)).toEqual([420, 300, 12, 4.5, 40])
+    expect(saved.flours[0].entered).toEqual({ amount: '3 1/2', unit: 'cup' })
+    expect(saved.others[2]).not.toHaveProperty('entered')
+  })
+
+  it('shows the same amounts and units when edited, and saves them unchanged', () => {
+    const { recipe: saved } = readForm(form(), 'x')
+    const again = toForm(saved)
+    expect(again.flours[0]).toMatchObject({ amount: '3 1/2', unit: 'cup' })
+    expect(again.others[2]).toMatchObject({ amount: '40', unit: 'g' })
+    expect(readForm(again, 'x').recipe).toEqual(saved)
+  })
+
+  it('gives the converted grams back at its own flour weight', () => {
+    const result = toRecipe(readForm(form(), 'x').recipe)
+    expect(grams(calcFromFlour(420, result, result.hydrationDefault))).toEqual([420, 300, 12, 4.5, 40])
+  })
+
+  it('asks for grams when the weight of a cup is not known', () => {
+    const unknown = form()
+    unknown.others.push(measured('Levain', '1', 'cup'))
+    const id = unknown.others.at(-1).id
+    expect(volumeNote(unknown.others.at(-1))).toBe('Use grams for this one')
+    expect(readForm(unknown).errors).toEqual({ [id]: { amount: 'Use grams for this one' } })
+    unknown.others.at(-1).unit = 'g'
+    expect(readForm(unknown).recipe).not.toBeNull()
+  })
+
+  it('notes the grams only for a volume with an amount', () => {
+    expect(volumeNote(measured('Bread flour', '1 1/2', 'cup'))).toBe('180 g')
+    expect(volumeNote(measured('Bread flour', '180', 'g'))).toBeNull()
+    expect(volumeNote(measured('Bread flour', '', 'cup'))).toBeNull()
+    expect(volumeNote(measured('', '1', 'cup'))).toBeNull()
+  })
+
+  it('keeps the number when the unit changes', () => {
+    const flour = measured('Flour', '2', 'g')
+    expect(gramsOf(flour)).toBe(2)
+    expect(gramsOf({ ...flour, unit: 'cup' })).toBe(240)
+    expect(gramsOf({ ...flour, unit: 'tbsp' })).toBe(15)
+  })
+
+  it('adds up in grams, skipping what is not known', () => {
+    const mixed = form()
+    mixed.others.push(measured('Levain', '1', 'cup'), measured('Oil', 'x', 'g'))
+    expect(totalOf(mixed)).toBe(776.5)
+  })
+
+  it('opens recipes saved before there were units, and ignores a damaged unit', () => {
+    expect(toForm(shokupan).flours[0]).toMatchObject({ amount: '340', unit: 'g' })
+    const damaged = { ...focaccia, water: { ...focaccia.water, entered: { amount: 2, unit: 'bucket' } } }
+    expect(toForm(damaged).water).toMatchObject({ amount: '320', unit: 'g' })
   })
 })
 

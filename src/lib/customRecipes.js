@@ -2,14 +2,16 @@
  * The baker's own recipes: reading the form, turning it into the recipe shape
  * the calculator uses, and keeping it in this device's localStorage. No React.
  *
- * A saved recipe keeps the amounts as they were typed. Percentages are worked
- * out from them, so grams (400, 94) and baker's percentages (100, 78) both work.
+ * A saved recipe keeps its amounts in grams. Percentages are worked out from
+ * them, so baker's percentages (100, 78) entered as grams work too.
  *
- *   { id, name,
- *     flours: [{ id, name, amount }],
- *     water: { id, name, amount } | null,
- *     others: [{ id, name, amount }] }
+ *   { id, name, flours: [row], water: row | null, others: [row] }
+ *
+ * A row is { id, name, amount }, plus `entered: { amount, unit }` when it was
+ * typed in cups, spoons or ml, so that editing shows it the same way again.
  */
+
+import { UNITS, toGrams } from './measures'
 
 export const STORAGE_KEY = 'dough-calculator:recipes'
 const VERSION = 1
@@ -22,13 +24,28 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), n => 
 
 /* ---------- Amounts ---------- */
 
+const FRACTIONS = {
+  '¼': '1/4', '½': '1/2', '¾': '3/4', '⅓': '1/3', '⅔': '2/3', '⅛': '1/8', '⅜': '3/8', '⅝': '5/8', '⅞': '7/8',
+}
+
 /**
  * What someone typed, as a number. Empty or zero is null, nonsense is NaN.
- * "1,000" is a thousand, while "1,5" is one and a half.
+ * "1,000" is a thousand, "1,5" is one and a half, and so is "1 1/2" or "1½".
  */
 export function parseAmount(text) {
-  const cleaned = String(text).trim().replace(/\s*(g|%)$/i, '')
+  const cleaned = String(text)
+    .replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/g, sign => ` ${FRACTIONS[sign]}`)
+    .replace('⁄', '/')
+    .trim()
+    .replace(/\s*(g|%)$/i, '')
   if (cleaned === '') return null
+
+  const fraction = /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(cleaned)
+  if (fraction) {
+    const [, whole = 0, top, bottom] = fraction.map(part => part && Number(part))
+    return bottom === 0 ? NaN : whole + top / bottom || null
+  }
+
   const plain = /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(cleaned)
     ? cleaned.replaceAll(',', '')
     : cleaned.replace(',', '.')
@@ -40,10 +57,10 @@ const sum = rows => rows.reduce((total, row) => total + row.amount, 0)
 
 /* ---------- Form ---------- */
 
-export const emptyRow = () => ({ id: newId(), name: '', amount: '' })
+export const emptyRow = () => ({ id: newId(), name: '', amount: '', unit: 'g' })
 
 // Starting rows may stay empty: nobody has to delete "Salt" to leave it out.
-const startingRow = name => ({ id: newId(), name, amount: '', startedAs: name })
+const startingRow = name => ({ ...emptyRow(), name, startedAs: name })
 
 /** Form state for a new recipe, or for changing a saved one. */
 export function toForm(saved) {
@@ -55,7 +72,13 @@ export function toForm(saved) {
       others: [startingRow('Salt'), startingRow('Instant yeast')],
     }
   }
-  const asText = row => ({ ...row, amount: String(row.amount) })
+  const asText = ({ id, name, amount, entered }) => ({
+    id,
+    name,
+    ...(UNITS.includes(entered?.unit) && typeof entered.amount === 'string'
+      ? { amount: entered.amount, unit: entered.unit }
+      : { amount: String(amount), unit: 'g' }),
+  })
   return {
     name: saved.name,
     flours: saved.flours.map(asText),
@@ -63,6 +86,8 @@ export function toForm(saved) {
     others: saved.others.map(asText),
   }
 }
+
+const UNKNOWN_VOLUME = 'Use grams for this one'
 
 // `canRemove` is false for the water and an only flour. The form has no remove
 // button for them, so they may be left empty under any name.
@@ -75,7 +100,10 @@ function checkRow(row, canRemove) {
     return untouched ? {} : { error: { amount: 'Add an amount, or remove this row' } }
   }
   if (name === '') return { error: { name: 'Name this ingredient' } }
-  return { row: { id: row.id, name, amount } }
+  const grams = toGrams(amount, row.unit, name)
+  if (grams === null) return { error: { amount: UNKNOWN_VOLUME } }
+  const entered = row.unit !== 'g' && { entered: { amount: row.amount.trim(), unit: row.unit } }
+  return { row: { id: row.id, name, amount: grams, ...entered } }
 }
 
 /**
@@ -106,15 +134,26 @@ export function readForm(form, id = newId()) {
   return { errors, recipe: { id, name, flours, water, others } }
 }
 
-/** Live figures while typing. Rows that don't hold a number yet are skipped. */
-export function previewForm(form) {
-  const amountOf = row => parseAmount(row.amount) || 0
-  const flour = form.flours.reduce((total, row) => total + amountOf(row), 0)
-  const total = [form.water, ...form.others].reduce((all, row) => all + amountOf(row), flour)
-  return {
-    total: Math.round(total * 100) / 100,
-    percentageOf: row => (flour > 0 && amountOf(row) > 0 ? (amountOf(row) / flour) * 100 : null),
-  }
+/**
+ * A row's grams while typing. Null when there is no number yet, or when it is a
+ * volume of something without a known weight.
+ */
+export function gramsOf(row) {
+  const amount = parseAmount(row.amount)
+  return amount ? toGrams(amount, row.unit, row.name) : null
+}
+
+/** What stands under a row that isn't in grams: its grams, or a request for them. */
+export function volumeNote(row) {
+  if (row.unit === 'g' || !parseAmount(row.amount) || row.name.trim() === '') return null
+  const grams = gramsOf(row)
+  return grams === null ? UNKNOWN_VOLUME : `${grams} g`
+}
+
+export function totalOf(form) {
+  const total = [...form.flours, form.water, ...form.others]
+    .reduce((all, row) => all + (gramsOf(row) ?? 0), 0)
+  return Math.round(total * 100) / 100
 }
 
 /* ---------- Recipe for the calculator ---------- */
