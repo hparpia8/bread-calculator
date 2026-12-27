@@ -17,8 +17,8 @@ const ML = { ml: 1, tsp: 5, tbsp: 15, cup: 240 }
 const perCup = grams => grams / ML.cup
 const perTablespoon = grams => grams / ML.tbsp
 
-// Grams per ml. A name has to match one of these exactly, after the words in
-// IGNORED are taken out. Anything else is asked for in grams, because a wrong
+// Grams per ml. A name has to match one of these exactly, once densityOf() has
+// put it in plain order. Anything else is asked for in grams, because a wrong
 // guess can be far off: a tablespoon of kosher salt is 8 g or 16 g by brand.
 const WEIGHTS = new Map([
   [perCup(120), [
@@ -69,20 +69,30 @@ const WEIGHTS = new Map([
   [perCup(113), ['chopped walnuts']],
 ].flatMap(([density, names]) => names.map(name => [name, density])))
 
-// They say how an ingredient is used or prepared, not how heavy it is.
+// They say how an ingredient is used or prepared, not how heavy it is. "Sifted"
+// is not here: a sifted cup of flour is lighter.
 const IGNORED = new Set([
+  'yudane', 'tangzhong', 'levain', 'starter', 'poolish', 'biga', 'preferment', 'dough', 'for', 'the', 'optional',
   'warm', 'cold', 'cool', 'hot', 'boiling', 'lukewarm', 'iced', 'room', 'temp', 'temperature',
   'melted', 'softened', 'salted', 'unsalted', 'organic', 'unbleached',
 ])
 
+// What follows a comma or stands in brackets can be the kind of ingredient, so
+// it goes in front instead of being dropped: "Salt, kosher" is kosher salt.
 function densityOf(name) {
-  const plain = name
+  const text = name
     .toLowerCase()
     .replaceAll('’', "'")
-    .replace(/\(.*?\)/g, ' ') // "Flour (yudane)"
-    .replace(/,.*$/, ' ') // "Butter, melted"
+    .replace(/[‐‑–]/g, '-')
     .replace(/\d+(\.\d+)?\s*%/g, ' ') // "2% milk"
-    .split(/\s+/)
+  const kinds = []
+  const main = text.replace(/\(([^)]*)\)?|,([^,(]*)/g, (_, bracketed, afterComma) => {
+    kinds.push(bracketed ?? afterComma)
+    return ' '
+  })
+  const plain = [...kinds, main]
+    .join(' ')
+    .split(/[\s,]+/)
     .filter(word => word && !IGNORED.has(word))
     .join(' ')
   return WEIGHTS.get(plain) ?? null

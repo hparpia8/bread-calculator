@@ -37,9 +37,19 @@ describe('toGrams', () => {
     expect(toGrams(1, 'cup', 'Salted butter, softened')).toBe(226)
   })
 
+  it('reads a kind that comes after a comma or in brackets', () => {
+    expect(toGrams(1, 'cup', 'Flour, almond')).toBe(96)
+    expect(toGrams(1, 'cup', 'Flour (whole wheat)')).toBe(113)
+    expect(toGrams(1, 'cup', 'Milk (dry)')).toBe(112)
+    expect(toGrams(1, 'cup', 'Flour, bread (for the levain)')).toBe(120)
+    expect(toGrams(1, 'cup', 'All‑purpose flour')).toBe(120)
+  })
+
   it.each([
+    'Salt, kosher', 'Salt (kosher)', 'Milk, powdered', 'Flour (coconut)', 'Butter (peanut)', 'Flour, sifted',
+    'Butter milk', 'Coconut water', 'Oat milk', 'Whole wheat bread flour', 'Starter',
     'Kosher salt', 'Sea salt', 'Levain', 'Coconut flour', 'Peanut butter', 'Active dry yeast', 'Yeast', 'Egg',
-    'Bread', 'Butter milk powder', '', '(flour)',
+    'Bread', 'Butter milk powder', '',
   ])('does not guess for %j', name => {
     expect(toGrams(1, 'cup', name)).toBeNull()
   })
