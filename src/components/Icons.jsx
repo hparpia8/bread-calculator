@@ -54,6 +54,10 @@ export function PlusIcon({ className }) {
   return <Icon className={className}><path d="M5 12h14M12 5v14" /></Icon>
 }
 
+export function PencilIcon({ className }) {
+  return <Icon className={className}><path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19 4 20ZM13.5 7l3.5 3.5" /></Icon>
+}
+
 export function CloseIcon({ className }) {
   return <Icon className={className}><path d="M6 6l12 12M18 6 6 18" /></Icon>
 }

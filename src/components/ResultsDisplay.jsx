@@ -1,4 +1,4 @@
-import { formatGrams, toneClass } from '../lib/ingredients'
+import { formatGrams, formatPercent, toneClass } from '../lib/ingredients'
 import { CheckIcon } from './Icons'
 
 function Amount({ grams, className }) {
@@ -42,7 +42,7 @@ export default function ResultsDisplay({
       <h2
         id="weigh-list-title"
         className="sr-only md:not-sr-only md:pt-10 md:pb-4 md:pl-4 md:text-4xl md:font-bold
-                   md:tracking-tight md:text-balance"
+                   md:tracking-tight md:text-balance md:wrap-anywhere"
       >
         {recipe.name}
       </h2>
@@ -77,11 +77,11 @@ export default function ResultsDisplay({
                   )}
                 </span>
 
-                <span className={`min-w-0 flex-1 leading-tight ${weighed ? 'text-ink-soft' : ''}`}>
+                <span className={`min-w-0 flex-1 leading-tight wrap-anywhere ${weighed ? 'text-ink-soft' : ''}`}>
                   <span className="text-lg font-semibold md:text-2xl">{ing.name}</span>
                   {' '}
                   <span className="ml-1 text-base whitespace-nowrap text-ink-soft md:text-xl">
-                    {ing.percentage}%
+                    {formatPercent(ing.percentage)}%
                   </span>
                 </span>
 
