@@ -41,14 +41,14 @@ function IngredientRow({ row, error, onChange, onRemove }) {
           <input
             type="text"
             // The number pad has no slash, which "1 1/2 cups" needs.
-            inputMode={row.unit === 'g' ? 'decimal' : 'text'}
+            inputMode={row.unit === 'g' || row.unit === 'ml' ? 'decimal' : 'text'}
             enterKeyHint="next"
             autoComplete="off"
             value={row.amount}
             onChange={e => onChange({ ...row, amount: e.target.value })}
             onFocus={e => e.currentTarget.select()}
             placeholder="0"
-            maxLength={9}
+            maxLength={12}
             aria-label={`Amount of ${label}`}
             aria-invalid={error?.amount ? true : undefined}
             aria-describedby={messageId}

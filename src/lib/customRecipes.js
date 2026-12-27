@@ -31,13 +31,15 @@ const FRACTIONS = {
 /**
  * What someone typed, as a number. Empty or zero is null, nonsense is NaN.
  * "1,000" is a thousand, "1,5" is one and a half, and so is "1 1/2" or "1½".
+ * The row's own unit may follow the number. Any other makes it nonsense, or
+ * "200 g" beside "cup" would be 200 cups.
  */
-export function parseAmount(text) {
+export function parseAmount(text, unit = 'g') {
   const cleaned = String(text)
     .replace(/[¼½¾⅓⅔⅛⅜⅝⅞]/g, sign => ` ${FRACTIONS[sign]}`)
     .replace('⁄', '/')
     .trim()
-    .replace(/\s*(g|%)$/i, '')
+    .replace(new RegExp(`\\s*${unit}s?$`, 'i'), '')
   if (cleaned === '') return null
 
   const fraction = /^(?:(\d+)[\s-]+)?(\d+)\s*\/\s*(\d+)$/.exec(cleaned)
@@ -93,7 +95,7 @@ const UNKNOWN_VOLUME = 'Use grams for this one'
 // button for them, so they may be left empty under any name.
 function checkRow(row, canRemove) {
   const name = row.name.trim()
-  const amount = parseAmount(row.amount)
+  const amount = parseAmount(row.amount, row.unit)
   if (Number.isNaN(amount)) return { error: { amount: 'Use a number, like 320 or 1.5' } }
   if (amount === null) {
     const untouched = !canRemove || name === '' || name === row.startedAs
@@ -139,13 +141,13 @@ export function readForm(form, id = newId()) {
  * volume of something without a known weight.
  */
 export function gramsOf(row) {
-  const amount = parseAmount(row.amount)
+  const amount = parseAmount(row.amount, row.unit)
   return amount ? toGrams(amount, row.unit, row.name) : null
 }
 
 /** What stands under a row that isn't in grams: its grams, or a request for them. */
 export function volumeNote(row) {
-  if (row.unit === 'g' || !parseAmount(row.amount) || row.name.trim() === '') return null
+  if (row.unit === 'g' || !parseAmount(row.amount, row.unit) || row.name.trim() === '') return null
   const grams = gramsOf(row)
   return grams === null ? UNKNOWN_VOLUME : `${grams} g`
 }

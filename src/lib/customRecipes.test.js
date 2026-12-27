@@ -50,14 +50,14 @@ afterEach(() => vi.unstubAllGlobals())
 describe('parseAmount', () => {
   it.each([
     ['320', 320], ['1.5', 1.5], ['1,5', 1.5], ['.3', 0.3], ['0,125', 0.125],
-    ['1,000', 1000], ['1,250.5', 1250.5], [' 94 g', 94], ['78%', 78],
+    ['1,000', 1000], ['1,250.5', 1250.5], [' 94 g', 94], ['94G', 94],
     ['', null], ['  ', null], ['0', null],
     ['1/2', 0.5], ['1 1/2', 1.5], ['1-1/2', 1.5], ['½', 0.5], ['1½', 1.5], ['2 ¾', 2.75], ['1⁄4', 0.25], ['0/3', null],
   ])('reads %j as %s', (text, expected) => {
     expect(parseAmount(text)).toBe(expected)
   })
 
-  it.each(['abc', '-5', '1e3', '1.2.3', '2 cups', 'Infinity', '1/0', '1/', '1/2/3', '1.5 1/2'])('rejects %j', text => {
+  it.each(['abc', '-5', '1e3', '1.2.3', 'Infinity', '1/0', '1/', '1/2/3', '1.5 1/2', '78%', '300 ml', '2 cups'])('rejects %j', text => {
     expect(parseAmount(text)).toBeNaN()
   })
 })
@@ -208,6 +208,21 @@ describe('cups and spoons', () => {
     expect(readForm(unknown).errors).toEqual({ [id]: { amount: 'Use grams for this one' } })
     unknown.others.at(-1).unit = 'g'
     expect(readForm(unknown).recipe).not.toBeNull()
+  })
+
+  it('accepts the row\'s own unit behind the number, and no other', () => {
+    expect(gramsOf(measured('Water', '300 ml', 'ml'))).toBe(300)
+    expect(gramsOf(measured('Bread flour', '1 1/2 cups', 'cup'))).toBe(180)
+    const mixedUp = form()
+    mixedUp.flours[0].amount = '200 g'
+    expect(gramsOf(mixedUp.flours[0])).toBeNull()
+    expect(readForm(mixedUp).errors[mixedUp.flours[0].id].amount).toBeTruthy()
+  })
+
+  it('follows the name when the ingredient is renamed', () => {
+    const flour = measured('Bread flour', '1', 'cup')
+    expect(gramsOf({ ...flour, name: 'Whole wheat flour' })).toBe(113)
+    expect(gramsOf({ ...flour, name: 'Coconut flour' })).toBeNull()
   })
 
   it('notes the grams only for a volume with an amount', () => {
