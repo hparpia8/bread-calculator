@@ -7,8 +7,8 @@
  *
  *   { id, name, flours: [row], water: row | null, others: [row] }
  *
- * A row is { id, name, amount }, plus `entered: { amount, unit }` when it was
- * typed in cups, spoons or ml, so that editing shows it the same way again.
+ * A row is { id, name, amount }, plus `entered: { amount, unit }` when that
+ * isn't what was typed ("1 1/2" cups), so that editing shows it the same again.
  */
 
 import { UNITS, toGrams } from './measures'
@@ -104,7 +104,8 @@ function checkRow(row, canRemove) {
   if (name === '') return { error: { name: 'Name this ingredient' } }
   const grams = toGrams(amount, row.unit, name)
   if (grams === null) return { error: { amount: UNKNOWN_VOLUME } }
-  const entered = row.unit !== 'g' && { entered: { amount: row.amount.trim(), unit: row.unit } }
+  const typed = row.amount.trim()
+  const entered = (row.unit !== 'g' || typed !== String(grams)) && { entered: { amount: typed, unit: row.unit } }
   return { row: { id: row.id, name, amount: grams, ...entered } }
 }
 
@@ -179,6 +180,10 @@ export function toRecipe(saved) {
   const flourTotal = sum(saved.flours)
   const percentage = row => (row.amount / flourTotal) * 100
   const water = saved.water ? percentage(saved.water) : null
+  // Small amounts such as yeast keep a decimal, like the built-in yeast, and so
+  // does anything that has one: 2.5 g must not turn into 3.
+  const rounding = row =>
+    (percentage(row) < 2 || !Number.isInteger(row.amount)) && { precision: 1 }
   const [hydrationMin, hydrationMax] = water === null ? [null, null] : waterRange(water)
 
   return {
@@ -195,18 +200,23 @@ export function toRecipe(saved) {
         percentage: percentage(row),
         isFlour: true,
         tone: /whole|rye|spelt/i.test(row.name) ? 'grain' : 'flour',
+        ...rounding(row),
       })),
       ...(saved.water
-        ? [{ id: saved.water.id, name: saved.water.name, percentage: water, dynamic: true }]
+        ? [{
+            id: saved.water.id,
+            name: saved.water.name,
+            percentage: water,
+            dynamic: true,
+            ...rounding(saved.water),
+          }]
         : []),
       ...saved.others.map(row => ({
         id: row.id,
         name: row.name,
         percentage: percentage(row),
         tone: toneFor(row.name),
-        // Small amounts such as yeast keep a decimal, like the built-in yeast,
-        // and so does anything typed with one: 2.5 g must not turn into 3.
-        ...((percentage(row) < 2 || !Number.isInteger(row.amount)) && { precision: 1 }),
+        ...rounding(row),
       })),
     ],
   }

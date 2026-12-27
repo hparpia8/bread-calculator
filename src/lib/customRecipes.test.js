@@ -200,6 +200,25 @@ describe('cups and spoons', () => {
     expect(grams(calcFromFlour(420, result, result.hydrationDefault))).toEqual([420, 300, 12, 4.5, 40])
   })
 
+  it('shows a fraction of a gram the way it was typed', () => {
+    const third = form()
+    third.others = [measured('Instant yeast', '1/3', 'g')]
+    const { recipe: saved } = readForm(third, 'x')
+    expect(toForm(saved).others[0]).toMatchObject({ amount: '1/3', unit: 'g' })
+    expect(readForm(toForm(saved), 'x').recipe).toEqual(saved)
+  })
+
+  it('weighs out spoons of flour and water as the form showed them', () => {
+    const small = form()
+    small.flours = [measured('Bread flour', '400', 'g'), measured('Rye flour', '1', 'tbsp')]
+    small.water = measured('Water', '1 1/2', 'tsp')
+    small.others = []
+    const { recipe: saved } = readForm(small, 'x')
+    const result = toRecipe(saved)
+    expect(amounts(saved)).toEqual([400, 6.6, 7.5])
+    expect(grams(calcFromFlour(406.6, result, result.hydrationDefault))).toEqual([400, 6.6, 7.5])
+  })
+
   it('asks for grams when the weight of a cup is not known', () => {
     const unknown = form()
     unknown.others.push(measured('Levain', '1', 'cup'))
